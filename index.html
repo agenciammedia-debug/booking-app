@@ -1964,6 +1964,11 @@
       const btnIG = document.getElementById('meBtnIG');
       btnIG.style.display = igEv ? 'flex' : 'none';
       btnIG.href = igEv ? 'https://ig.me/m/' + encodeURIComponent(igEv) : '#';
+            ['meTitulo', 'meIG'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.cursor = igEv ? 'pointer' : 'default';
+        el.onclick = igEv ? () => btnIG.click() : null;
+      });
 
       const selAd = document.getElementById('meAdelanto');
       const opcAd = [['0', '--'], ['10', 'S/ 10'], ['20', 'S/ 20'], ['total', '💯']];
