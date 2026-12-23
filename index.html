@@ -19,7 +19,7 @@
       OneSignal.Notifications.addEventListener('click', function (e) {
         try {
           var u = (e && e.notification && (e.notification.launchURL || (e.result && e.result.url))) || '';
-          if (/\/booking-app\/(abrir|aprobar)\.html/.test(u)) location.href = u;
+          if (/\/booking-app\/((abrir|aprobar)\.html|\?web=)/.test(u)) location.href = u;
         } catch (_) {}
       });
     });
@@ -941,7 +941,24 @@
       document.body.appendChild(barra);
     }
 
+    // Aviso "Nueva reserva web": abre el día y la ficha de esa cita
+    function abrirCitaWeb(params) {
+      const id = String(params.get('web')).split('@')[0], ini = Number(params.get('ini'));
+      window.history.replaceState({}, '', window.location.pathname);
+      if (!ini) return;
+      setTimeout(() => {
+        calSede = params.get('sede') === 'surco' ? 'surco' : 'miraflores';
+        calFecha = new Date(ini); calFecha.setHours(0, 0, 0, 0);
+        if (vistaActiva('calendario')) initCalendario(); else switchTab('calendario');
+        let n = 0;
+        const t = setInterval(() => {
+          const f = calEventos.find(x => String(x.id).split('@')[0] === id);
+          if (f || ++n > 40) { clearInterval(t); if (f) abrirModalEvento(f); }
+        }, 250);
+      }, 300);
+    }
     function precargarClientaDesdeURL() {
+      if (new URLSearchParams(window.location.search).get('web')) return abrirCitaWeb(new URLSearchParams(window.location.search));
       const params = new URLSearchParams(window.location.search);
       const ig = params.get('ig');
       const nombre = params.get('nombre');
