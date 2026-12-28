@@ -19,7 +19,7 @@
       OneSignal.Notifications.addEventListener('click', function (e) {
         try {
           var u = (e && e.notification && (e.notification.launchURL || (e.result && e.result.url))) || '';
-          if (/\/booking-app\/((abrir|aprobar)\.html|\?web=)/.test(u)) location.href = u;
+          if (/\/booking-app\/((abrir|aprobar|diseno)\.html|\?web=)/.test(u)) location.href = u;
         } catch (_) {}
       });
     });
