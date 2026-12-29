@@ -90,6 +90,12 @@
     .sede-control .seg-btn.active { background: var(--apple-blue); color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
 
     /* Botones */
+    .me-web { background: var(--fill); border-radius: 14px; padding: 14px; margin: 0 0 18px; font-size: 15px; }
+    .me-web dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+    .me-web dt { color: #636366; } .me-web dd { margin: 0; text-align: right; font-weight: 600; word-break: break-word; }
+    .me-web .estado { font-weight: 700; font-size: 16px; margin-bottom: 10px; } .me-web .ok { color: #1B7F3B; } .me-web .ojo { color: #B25000; }
+    .me-web .cap-foto { display: block; width: 100%; max-height: 46vh; object-fit: contain; border-radius: 10px; background: #fff; margin-top: 12px; }
+    .me-web .nota-cap { color: #636366; margin: 12px 0 0; text-align: center; }
     .btn-primary, .btn-danger {
       width: 100%; font-size: 17px; font-weight: 600;
       padding: 14px; border: none; border-radius: 12px;
@@ -440,6 +446,7 @@
                     <a id="meBtnIG" class="btn-square btn-ig-borde" style="display:none;" aria-label="Abrir DM">IG</a>
         </div>
                 <div id="meSub" style="color:var(--text-muted); font-size:14px; margin:16px 0 20px;"></div>
+        <div id="meWeb" class="me-web" style="display:none;"></div>
         <div id="meAviso"></div>
         <div id="meEditor">
           <label class="field-label">Fecha</label>
@@ -799,6 +806,11 @@
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(function(OneSignal) {
         OneSignal.Notifications.addEventListener('click', function(event) {
+          // Con Booking ya abierto el aviso no recarga la página: se abre la ficha desde aquí
+          try {
+            const u = new URL((event.result && event.result.url) || event.notification.launchURL || '', location.href);
+            if (!(event.result && event.result.actionId) && u.searchParams.get('web')) return abrirCitaWeb(u.searchParams);
+          } catch (e) {}
           const extra = (event && event.notification &&
                         (event.notification.additionalData || event.notification.data)) || {};
           mostrarSolicitud(extra.ig, extra.nombre);
@@ -941,8 +953,62 @@
       document.body.appendChild(barra);
     }
 
-    // Aviso "Nueva reserva web": abre el día y la ficha de esa cita
+    // ===================== RESERVA HECHA POR LA WEB =====================
+    const RESERVAS_URL = 'https://script.google.com/macros/s/AKfycbyPkh1G7l-fwfjZZGdNzKoGObPXNMrIz69HaQOQqUN15JKl8xWSDk39AOzEamLg_rNK/exec';
+    function pedirCitaWeb(id, captura) {
+      let clave = ''; try { clave = localStorage.getItem('apiToken') || ''; } catch (e) {}
+      return fetch(window.RESERVAS_PRUEBA || RESERVAS_URL, { method: 'POST', body: JSON.stringify({ action: 'citaWeb', evento: String(id).split('@')[0], clave: clave, captura: !!captura }) })
+        .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'No se pudo cargar'); return j; });
+    }
+    // Dentro de la ficha: cómo pagó y su captura
+    function mostrarCitaWeb(ev, datos) {
+      const caja = document.getElementById('meWeb');
+      caja.innerHTML = '';
+      const esWeb = !!datos || /🌐/.test((ev.cliente || '') + (ev.titulo || ''));
+      caja.style.display = esWeb ? 'block' : 'none';
+      if (!esWeb) return;
+      const nodo = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; n.textContent = x || ''; return n; };
+      const sigue = () => calEventoActual === ev;
+      caja.append(nodo('div', '', 'Cargando el pago…'));
+      (datos ? Promise.resolve(datos) : pedirCitaWeb(ev.id)).then(d => {
+        if (!sigue()) return;
+        caja.innerHTML = '';
+        const ok = d.estado === 'CONFIRMADA';
+        caja.append(nodo('div', 'estado ' + (ok ? 'ok' : 'ojo'), ok ? (d.pagado ? 'Pago confirmado' : 'Reserva confirmada') : d.estado === 'PENDIENTE' ? 'Pago por revisar en el Admin' : 'Reserva ' + d.estado.toLowerCase()));
+        const dl = document.createElement('dl'), s = n => 'S/ ' + (Number.isInteger(Number(n)) ? n : Number(n).toFixed(2));
+        [['Cita', fechaCorta(new Date(d.inicio)) + ', ' + formatHora12(new Date(d.inicio))], ['Sede', nombreSede(d.sede)], ['Adelanto', d.pagado ? s(d.pagado) : 'Sin adelanto'], d.total && ['Falta cobrar', d.falta ? s(d.falta) + ' de ' + s(d.total) : 'Nada, pagó todo'], d.telefono && ['Celular', d.telefono],
+          d.leido.monto && ['En la captura', s(d.leido.monto) + (d.leido.a ? ' a ' + d.leido.a : '')], d.leido.fecha && ['Fecha del pago', d.leido.fecha.replace('T', ' ')], d.leido.operacion && ['Operación', d.leido.operacion], !ok && d.motivo && ['Motivo', d.motivo]
+        ].concat((d.partes || []).map(x => [x.quien, x.servicio + ' · ' + x.cuando])).filter(Boolean).forEach(([a, b]) => { dl.append(nodo('dt', '', a), nodo('dd', '', String(b))); });
+        caja.append(dl);
+        if (!d.captura) return;
+        const nota = nodo('p', 'nota-cap', 'Cargando la captura…');
+        caja.append(nota);
+        pedirCitaWeb(ev.id, true).then(j => {
+          if (!sigue()) return;
+          const img = document.createElement('img');
+          img.className = 'cap-foto'; img.alt = 'Captura del adelanto'; img.src = j.imagen;
+          img.onclick = () => { img.style.maxHeight = img.style.maxHeight === 'none' ? '' : 'none'; };
+          nota.textContent = 'Toca la captura para verla más grande'; nota.before(img);
+        }).catch(() => { nota.textContent = 'No se pudo cargar la captura. Cierra y vuelve a abrir la cita.'; });
+      }).catch(e => { if (sigue()) { caja.innerHTML = ''; caja.append(nodo('div', '', e.message)); } });
+    }
+
+    // Aviso "Nueva reserva web": abre la ficha de esa cita al instante, sin esperar a que cargue el calendario
+    let ultimaWeb = '';
     function abrirCitaWeb(params) {
+      const idw = String(params.get('web')).split('@')[0];
+      if (!idw || (ultimaWeb === idw && document.getElementById('modalEvento').classList.contains('active'))) return;
+      ultimaWeb = idw;
+      pedirCitaWeb(idw).then(d => {
+        if (!d.hay) { window.history.replaceState({}, '', window.location.pathname); return alert('Esa cita ya no está en el calendario.'); }
+        window.history.replaceState({}, '', window.location.pathname);
+        calSede = d.sede; calFecha = new Date(d.inicio); calFecha.setHours(0, 0, 0, 0);
+        if (vistaActiva('calendario')) initCalendario(); else switchTab('calendario');
+        abrirModalEvento({ id: idw + '@google.com', cliente: d.cliente, servicio: d.servicio, manicurista: d.manicurista, inicio: d.inicio, fin: d.fin, ig: d.ig, adelanto: d.adelanto, todoElDia: false, recurrente: false }, d);
+        refrescarTrasCambio(d.sede, [fechaKeyLocal(calFecha)]);
+      }).catch(() => abrirCitaDelCalendario(params));
+    }
+    function abrirCitaDelCalendario(params) {
       const id = String(params.get('web')).split('@')[0], ini = Number(params.get('ini'));
       window.history.replaceState({}, '', window.location.pathname);
       if (!ini) return;
@@ -1971,8 +2037,9 @@
         });
     }
 
-    function abrirModalEvento(ev) {
+    function abrirModalEvento(ev, datosWeb) {
       calEventoActual = ev;
+      mostrarCitaWeb(ev, datosWeb);
       document.getElementById('meTitulo').textContent = ev.cliente;
             const igEv = (ev.ig || '').trim().replace(/^@/, '');
       const meIG = document.getElementById('meIG');
