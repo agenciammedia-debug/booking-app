@@ -18,7 +18,7 @@
   .tipos { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .tipos button { min-height:58px; border-radius:16px; background:#fff; border:2px solid var(--linea); font-weight:600; } .tipos button[aria-pressed=true] { background:var(--rosa); border-color:var(--rosa); color:#fff; }
   .ajustes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 14px; } .aj { background:#fff; border:1.5px solid var(--linea); border-radius:16px; padding:8px; text-align:center; } .aj span { display:block; font-size:14px; color:var(--suave); }
-  .aj div { display:flex; align-items:center; justify-content:space-between; } .aj b { font-size:18px; font-variant-numeric:tabular-nums; } .aj div { gap:2px; } .aj input { width:100%; min-width:0; border:0; background:none; font:inherit; font-size:20px; font-weight:700; text-align:center; padding:8px 0; color:inherit; border-bottom:2px solid var(--linea); border-radius:0; } .aj input:focus { outline:0; border-color:var(--rosa); }   .pelo img { height:34vh !important; height:34dvh !important; } .dijo { background:#fff; border:1.5px solid var(--linea); border-radius:16px; padding:12px 14px; margin:12px 0; } .dijo small { display:block; color:var(--suave); font-size:14px; } .rot { font-weight:600; margin:14px 0 8px; }
+  .aj div { display:flex; align-items:center; justify-content:space-between; } .aj b { font-size:18px; font-variant-numeric:tabular-nums; } .aj div { gap:2px; } .aj input { width:100%; min-width:0; border:0; background:none; font:inherit; font-size:20px; font-weight:700; text-align:center; padding:8px 0; color:inherit; border-bottom:2px solid var(--linea); border-radius:0; } .aj input:focus { outline:0; border-color:var(--rosa); }   .pelo img { height:28vh !important; height:28dvh !important; } .dijo { background:#fff; border:1.5px solid var(--linea); border-radius:16px; padding:12px 14px; margin:12px 0; } .dijo small { display:block; color:var(--suave); font-size:14px; } .rot { font-weight:600; margin:14px 0 8px; } .pers { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; } .pers small { width:86px; color:var(--suave); font-size:15px; } .per { min-height:44px; padding:8px 18px; border-radius:99px; background:#fff; border:2px solid var(--linea); font-weight:600; } .per[aria-pressed=true] { background:var(--rosa); border-color:var(--rosa); color:#fff; } .per.otra { color:var(--rosa); border-style:dashed; }
   .aj button { flex:none; width:44px; height:44px; border-radius:50%; background:var(--velo); color:var(--hondo); font-size:24px; line-height:1; }
   .pie { position:sticky; bottom:0; margin:auto -16px 0; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--linea); display:grid; gap:4px; }
   .btn { display:flex; align-items:center; justify-content:center; min-height:56px; border-radius:99px; background:var(--rosa); color:#fff; font-size:18px; font-weight:600; text-decoration:none; text-align:center; padding:10px 18px; } .btn.dos { background:var(--velo); color:var(--hondo); } .link { min-height:44px; color:var(--rosa); font-size:16px; }
@@ -80,6 +80,7 @@ function pintar(d) {
 }
 /** Cabello y maquillaje: Mari elige servicio, precio final y tiempo total */
 function pintarCabello(d) {
+  let quien_ = d.asignadas.filter(x => d.equipo.some(q => q.id === x)); if (!quien_.length) quien_ = d.equipo.filter(q => q.hace === 'cabello').slice(0, 1).map(q => q.id);
   let sel = d.elegidos.filter(id => d.servicios.some(s => s.id === id)), t = d.minutos, p = d.precio, tocado = t !== null;
   const quien = d.nombre || '@' + d.ig, ya = d.estado === 'REVISADO', err = el('p', { class: 'err', role: 'alert' }), bt = el('b'), suma = k => d.servicios.filter(s => sel.includes(s.id)).reduce((x, s) => x + s[k], 0);
   const ip = el('input', { type: 'number', inputMode: 'decimal', min: 1, step: 'any', 'aria-label': 'Precio final en soles' }); ip.addEventListener('input', () => { p = Number(ip.value) || 0; tocado = true; ver(true); }); ip.addEventListener('focus', () => ip.select());
@@ -92,13 +93,15 @@ function pintarCabello(d) {
   const b = el('button', { class: 'btn', on: async () => {
     b.disabled = true; b.textContent = d.cita ? 'Ajustando…' : 'Enviando…'; err.textContent = '';
     try {
-      const r = await api('disenoAprobar', { servicios: sel, minutos: t, precio: p, forzar }), abrir = x => el('a', { class: 'btn dos', href: chat(d.ig) }, x);
+      const r = await api('disenoAprobar', { servicios: sel, minutos: t, precio: p, asignadas: quien_, forzar }), abrir = x => el('a', { class: 'btn dos', href: chat(d.ig) }, x);
       if (r.cita) return fin('✓', 'Cita ajustada', r.cita.antes === r.cita.ahora ? 'El tiempo queda igual: ' + dura(r.cita.ahora) + '.' : 'Pasó de ' + dura(r.cita.antes) + ' a ' + dura(r.cita.ahora) + '.', abrir('Abrir su chat'));
       if (r.enviado) return fin('✓', '¡Listo!', 'Mora ya le envió a ' + quien + ' su precio y su enlace para agendar.', abrir('Ver su chat'));
       fin('!', 'Aprobado, falta enviarlo', 'Instagram no dejó que Mora escribiera, pasa cuando ella escribió hace más de 24 horas. Pégale tú el mensaje.', el('button', { class: 'btn', on: () => { (navigator.clipboard ? navigator.clipboard.writeText(r.mensaje) : Promise.reject()).catch(() => {}).then(() => { location.href = chat(d.ig); }); } }, 'Copiar mensaje y abrir chat'));
     } catch (e) { b.disabled = false; err.textContent = e.message; forzar = e.codigo === 'CHOCA'; b.textContent = forzar ? 'Alargar igual' : texto; }
   } }, texto);
-  const ver = escribe => { tipos.forEach((x, i) => x.setAttribute('aria-pressed', String(sel.includes(d.servicios[i].id)))); bt.textContent = dura(t); if (!escribe) ip.value = p || ''; b.disabled = !sel.length || !(p > 0) || !(t >= 15); };
+  /** Una persona por sede. Primero las que hacen cabello; el resto detrás de "Otra" */
+  const sedes = [...new Set(d.equipo.map(q => q.sede))], chips = [], equipo = sedes.map(s => { const l = d.equipo.filter(q => q.sede === s), uno = q => { const x = el('button', { class: 'per', on: () => { const esta = quien_.includes(q.id); quien_ = quien_.filter(y => !y.endsWith('@' + s)); if (!esta) quien_.push(q.id); ver(); } }, q.nombre); chips.push([q.id, x]); return x; }, pri = l.filter((q, i) => q.hace || quien_.includes(q.id) || (i === 0 && q.peso)), resto = l.filter(q => !pri.includes(q)), fila = el('div', { class: 'pers' }, el('small', {}, s === 'surco' ? 'Surco' : 'Miraflores'), pri.map(uno)); if (resto.length) { const o = el('button', { class: 'per otra', on: () => { o.remove(); fila.append(...resto.map(uno)); ver(); } }, pri.length ? 'Otra' : 'Elegir'); fila.append(o); } return fila; });
+  const ver = escribe => { chips.forEach(([id, x]) => x.setAttribute('aria-pressed', String(quien_.includes(id)))); tipos.forEach((x, i) => x.setAttribute('aria-pressed', String(sel.includes(d.servicios[i].id)))); bt.textContent = dura(t); if (!escribe) ip.value = p || ''; b.disabled = !sel.length || !(p > 0) || !(t >= 15) || !quien_.length; };
   // Primero lo que pidió; el resto queda detrás de "Otro servicio"
   const otros = tipos.filter((x, i) => !sel.includes(d.servicios[i].id)), suyos = tipos.filter(x => !otros.includes(x)), mas = el('button', { on: () => { mas.remove(); caja.append(...otros); } }, 'Otro servicio'), caja = el('div', { class: 'tipos' }, suyos.length ? suyos.concat(mas) : otros);
   m.replaceChildren(...[el('h1', {}, 'Ponle precio y tiempo'), el('p', { class: 'sub' }, [quien + (d.nombre && d.ig ? ' (@' + d.ig + ')' : ''), d.cita].filter(Boolean).join(' · ')),
@@ -106,7 +109,7 @@ function pintarCabello(d) {
     d.fotos.length > 1 && el('p', { class: 'mora' }, 'Mandó ' + d.fotos.length + ' fotos, desliza para verlas.'),
     d.detalle && el('div', { class: 'dijo' }, el('small', {}, 'Te escribió'), d.detalle),
     el('div', { class: 'ajustes' }, aj('Precio final S/', ip, mueve(() => { p = Math.max(0, p - 10); }), mueve(() => { p += 10; })), aj('Tiempo total', bt, mueve(() => { t = Math.max(15, t - 15); }), mueve(() => { t = Math.min(600, t + 15); }))),
-    caja, el('div', { style: 'height:14px' }),
+    el('div', { class: 'rot' }, '¿Quién la atiende?'), ...equipo, el('div', { class: 'rot' }, 'Servicio'), caja, el('div', { style: 'height:14px' }),
     el('div', { class: 'pie' }, err, b, el('button', { class: 'link', on: async ev => { ev.currentTarget.disabled = true; try { await api('disenoAprobar', { nivel: 'otro' }); location.href = chat(d.ig); } catch (e) { err.textContent = e.message; } } }, 'Mejor le escribo yo'))].filter(Boolean));
   base(); ver();
 }
