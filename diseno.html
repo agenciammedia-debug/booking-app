@@ -91,7 +91,15 @@ const dura = t => !t ? 'Nada' : t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' 
 const chat = ig => 'https://ig.me/m/' + encodeURIComponent(ig);
 function mini(src) { return new Promise(ok => { const i = new Image(); i.onload = () => { const k = Math.min(1, 420 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); let f = .8, x; do { x = c.toDataURL('image/jpeg', f); f -= .12; } while (x.length > 46000 && f > .15); ok(x.length > 46000 ? '' : x); }; i.onerror = () => ok(''); i.src = src; }); }
 let SIGUE = null;
-function fin(sello, tit, txt, ...bs) { if (SIGUE) { const x = el('a', { class: 'btn', href: SIGUE.url }, 'Falta aprobar ' + SIGUE.que); bs.unshift(x); } m.replaceChildren(el('div', { class: 'fin' }, el('div', { class: 'ok' }, sello), el('h1', {}, tit), el('p', {}, txt), ...bs, el('button', { class: 'link', on: () => { location.href = './'; } }, 'Ir a Booking'))); }
+/** Al terminar se vuelve al Admin. Si esta página la abrió el Admin en otra pestaña, se cierra: así no quedan dos Admin abiertos sonando a la vez */
+const ADMIN = 'https://essence-studio.github.io/reservas/admin.html';
+function alAdmin() {
+  if (window.opener || (history.length === 1 && document.referrer.startsWith('https://essence-studio.github.io/'))) window.close();
+  setTimeout(() => { location.href = ADMIN; }, 250);
+}
+function fin(sello, tit, txt, ...bs) { if (SIGUE) { const x = el('a', { class: 'btn', href: SIGUE.url }, 'Falta aprobar ' + SIGUE.que); bs.unshift(x); } m.replaceChildren(el('div', { class: 'fin' }, el('div', { class: 'ok' }, sello), el('h1', {}, tit), el('p', {}, txt), ...bs, el('button', { class: 'link', on: alAdmin }, 'Volver al Admin')));
+  if (sello === '✓' && tit !== 'Queda contigo' && !SIGUE) { const t = setTimeout(alAdmin, 3000); addEventListener('pointerdown', () => clearTimeout(t), { once: true }); }          // aprobado y enviado: vuelve solo, salvo que toque algo
+}
 
 function pintar(d) {
   let nivel = d.niveles.some(n => n.id === d.nivel) ? d.nivel : '', t = d.minutos, p = d.precio;
