@@ -8,19 +8,37 @@
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
+    // Cada aviso lleva a su pantalla: el chat (abrir.html → Instagram), la cita, el diseño o la captura por aprobar
+    var ultimoAviso = { u: '', t: 0 };
+    function irAviso(u) {
+      if (!/^https:/.test(u || '') || (ultimoAviso.u === u && Date.now() - ultimoAviso.t < 8000)) return false;
+      ultimoAviso = { u: u, t: Date.now() };
+      if (u === location.href) return true;
+      var web = /\/booking-app\/(index\.html)?\?web=/.test(u);
+      if (web && typeof abrirCitaWeb === 'function' && document.readyState === 'complete') abrirCitaWeb(new URL(u).searchParams);
+      else location.href = u;
+      return true;
+    }
+    // El iPhone a veces abre Booking en su inicio y pierde a dónde iba el aviso: el service worker lo dejó anotado
+    function leerAviso() {
+      if (!('caches' in window)) return;
+      caches.open('aviso').then(function (c) {
+        return c.match('/booking-app/__aviso').then(function (r) {
+          if (!r) return;
+          return r.json().then(function (j) { return c.delete('/booking-app/__aviso').then(function (era) { if (era && Date.now() - j.t < 30000) irAviso(j.u); }); });
+        });
+      }).catch(function () {});
+    }
+    function buscarAviso() { [0, 400, 1200, 3000].forEach(function (ms) { setTimeout(leerAviso, ms); }); }
+    buscarAviso();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') buscarAviso(); });
+
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "ecd032a3-173d-410c-b6ee-be8d7bfee804",
         serviceWorkerPath: "/booking-app/OneSignalSDKWorker.js",
         serviceWorkerParam: { scope: "/booking-app/" }
-      });
-      // Al tocar el push: abrir la pantalla azul (abrir.html) o la de aprobar, aunque la app ya esté instalada
-      OneSignal.Notifications.addEventListener('click', function (e) {
-        try {
-          var u = (e && e.notification && (e.notification.launchURL || (e.result && e.result.url))) || '';
-          if (/\/booking-app\/((abrir|aprobar|diseno)\.html|\?web=)/.test(u)) location.href = u;
-        } catch (_) {}
       });
     });
   </script>
@@ -806,11 +824,9 @@
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(function(OneSignal) {
         OneSignal.Notifications.addEventListener('click', function(event) {
-          // Con Booking ya abierto el aviso no recarga la página: se abre la ficha desde aquí
-          try {
-            const u = new URL((event.result && event.result.url) || event.notification.launchURL || '', location.href);
-            if (!(event.result && event.result.actionId) && u.searchParams.get('web')) return abrirCitaWeb(u.searchParams);
-          } catch (e) {}
+          // Con Booking ya abierto el aviso no recarga la página: se lleva a su pantalla desde aquí
+          const u = (event.result && event.result.url) || (event.notification && event.notification.launchURL) || '';
+          if (/\/booking-app\/(.*\.html|(index\.html)?\?)/.test(u)) { irAviso(u); return; }
           const extra = (event && event.notification &&
                         (event.notification.additionalData || event.notification.data)) || {};
           mostrarSolicitud(extra.ig, extra.nombre);
