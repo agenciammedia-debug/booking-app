@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Reservas</title>
+<script>
+// Esta copia es la app del celular. En la computadora se usa el Admin de siempre, que tiene las alertas en grande
+if (!/iPhone|iPad|iPod|Android/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) location.replace('https://essence-studio.github.io/reservas/admin.html' + location.hash);
+</script>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reservas">
+<meta name="theme-color" content="#F6F3F4">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --fondo:#F6F3F4; --carta:#fff; --rosa:#B4586B; --rosa-hondo:#994558; --velo:#F8E6E8; --linea:#ECE6E8; --texto:#1D1D1F; --suave:#6E6A6C; --ok:#1E7B45; --mal:#B3261E; }
+  *,*::before,*::after { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  button,input,select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; }
+  [hidden] { display:none !important; }
+  :focus-visible { outline:3px solid var(--rosa); outline-offset:2px; }
+  .marco { max-width:680px; margin:0 auto; padding:env(safe-area-inset-top) 16px calc(104px + env(safe-area-inset-bottom)); }
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; justify-content:center; background:#fff; border-top:1px solid var(--linea); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { flex:1 1 0; max-width:132px; min-height:54px; padding:4px 2px; border-radius:14px; font-size:12px; font-weight:500; color:var(--suave); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; position:relative; }
+  nav button[aria-current=true] { color:var(--rosa-hondo); font-weight:600; } nav button[aria-current=true] svg { background:var(--velo); }
+  nav svg.ic { width:46px; height:28px; padding:2px 11px; border-radius:99px; transition:.2s; }
+  nav i { position:absolute; top:2px; left:calc(50% + 7px); font-style:normal; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:var(--rosa); color:#fff; font-size:12px; line-height:19px; font-weight:600; }
+  svg.ic { width:24px; height:24px; flex:none; } .volver { display:inline-flex; align-items:center; min-height:44px; margin:4px 0 -10px -4px; padding:0 8px 0 0; color:var(--rosa-hondo); font-weight:500; }
+  .tarea { display:flex; align-items:center; gap:14px; width:100%; min-height:72px; padding:14px 16px; margin-bottom:10px; border-radius:16px; background:var(--carta); text-align:left; } .tarea > span:nth-child(2) { flex:1; min-width:0; } .tarea b { display:block; font-weight:600; font-size:17px; } .tarea small { display:block; color:var(--suave); font-size:14px; }
+  .bola { flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--velo); color:var(--rosa-hondo); font-size:19px; font-weight:700; } .bola.ok { background:#E2F3E8; color:var(--ok); }
+  .acc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .acc button { min-height:92px; padding:14px; border-radius:16px; background:var(--carta); text-align:left; font-weight:600; line-height:1.25; display:flex; flex-direction:column; justify-content:space-between; gap:10px; } .acc svg { color:var(--rosa); } @media (min-width:560px) { .acc { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .tarea:active,.acc button:active,.fila:active { background:#FBF3F4; }
+  .dias { display:flex; gap:8px; overflow-x:auto; margin:0 -16px 12px; padding:2px 16px; scrollbar-width:none; } .dias::-webkit-scrollbar { display:none; } .dias button { flex:none; width:58px; min-height:62px; border-radius:16px; background:var(--carta); font-size:13px; color:var(--suave); } .dias b { display:block; font-size:19px; color:var(--texto); } .dias button[aria-pressed=true] { background:var(--rosa); color:#fff; } .dias button[aria-pressed=true] b { color:#fff; }
+  .seg { display:flex; gap:3px; padding:3px; border-radius:13px; background:#E9E3E5; margin-bottom:12px; } .seg button { flex:1; min-height:42px; padding:4px 6px; border-radius:10px; font-size:15px; font-weight:500; color:var(--suave); } .seg button[aria-pressed=true] { background:#fff; color:var(--texto); font-weight:600; }
+  .hora { flex:none; width:80px; white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums; } .fila .hora small { font-weight:400; font-size:13px; } .pasada { opacity:.55; }
+  .cifras { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:12px; } @media (min-width:560px) { .cifras { grid-template-columns:repeat(4,minmax(0,1fr)); } } .cifra { background:var(--carta); border-radius:16px; padding:14px 16px; } .cifra span { display:block; font-size:14px; color:var(--suave); } .cifra b { display:block; font-size:26px; font-weight:600; letter-spacing:-.6px; margin:2px 0; } .cifra small { display:block; font-size:13px; color:var(--suave); } .cifra .sube { color:var(--ok); } .cifra .baja { color:var(--mal); }
+  .barra { display:grid; grid-template-columns:minmax(0,38%) 1fr; align-items:center; gap:2px 10px; width:100%; min-height:44px; text-align:left; padding:4px 0; } .barra > span { font-size:15px; overflow-wrap:anywhere; line-height:1.25; } .barra > div { display:flex; align-items:center; gap:8px; min-width:0; } .barra i { display:block; height:16px; min-width:2px; border-radius:0 4px 4px 0; background:var(--rosa); transition:width .3s; } .barra em { flex:none; font-style:normal; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; } .barra small { grid-column:1/-1; color:var(--suave); font-size:14px; padding-bottom:4px; }
+  .medidor { height:10px; border-radius:99px; background:var(--velo); overflow:hidden; margin:8px 0 4px; } .medidor i { display:block; height:100%; border-radius:99px; background:var(--rosa); }
+  .mapa { display:grid; grid-template-columns:46px repeat(7,minmax(0,1fr)); gap:2px; font-size:12px; color:var(--suave); } .mapa > span { display:grid; place-items:center; min-height:24px; } .mapa button { min-height:34px; border-radius:4px; } .mapa button[aria-pressed=true] { outline:2px solid var(--texto); outline-offset:1px; } .escala { display:flex; align-items:center; gap:2px; font-size:13px; color:var(--suave); margin-top:12px; } .escala i { width:26px; height:12px; border-radius:3px; } .escala span:first-child { margin-right:6px; } .escala span:last-child { margin-left:6px; }
+  .idea { display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--linea); } .idea:first-of-type { border:0; padding-top:4px; } .idea svg { color:var(--rosa); margin-top:1px; } .idea b { font-weight:600; display:block; } .idea small { color:var(--suave); font-size:15px; display:block; }
+  .per { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; } .per b { text-align:center; font-weight:600; } .per button { width:44px; height:44px; border-radius:50%; background:var(--carta); font-size:22px; color:var(--rosa-hondo); } .per button:disabled { opacity:.35; }
+  h1 { font-size:26px; letter-spacing:-.5px; margin:14px 0 4px; }
+  h2 { font-size:17px; margin:26px 0 10px; }
+  .sub { color:var(--suave); margin:0 0 16px; }
+  .carta { background:var(--carta); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .fila { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--carta); padding:14px 16px; min-height:60px; border-bottom:1px solid var(--linea); }
+  .fila:first-child { border-radius:16px 16px 0 0; } .fila:last-child { border-radius:0 0 16px 16px; border:0; } .fila:only-child { border-radius:16px; }
+  .fila > div { flex:1; min-width:0; } .fila b { display:block; font-weight:600; overflow-wrap:anywhere; } .fila small { color:var(--suave); font-size:14px; display:block; overflow-wrap:anywhere; }
+  .chip { flex:none; font-size:13px; font-weight:600; padding:3px 10px; border-radius:99px; background:var(--linea); color:var(--suave); white-space:nowrap; }
+  .chip.ok { background:#E2F3E8; color:var(--ok); } .chip.mal { background:#FBE5E3; color:var(--mal); } .chip.r { background:var(--velo); color:var(--rosa-hondo); }
+  .btn { min-height:48px; padding:10px 20px; border-radius:99px; background:var(--rosa); color:#fff; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+  .btn.dos { background:var(--velo); color:var(--rosa-hondo); } .btn.mal { background:#FBE5E3; color:var(--mal); } .btn:disabled { opacity:.5; }
+  .btns { display:flex; gap:8px; margin-top:14px; } .btns > * { flex:1; }
+  label.c { display:block; font-size:14px; font-weight:500; color:var(--suave); margin-bottom:14px; }
+  .c input,.c select { display:block; width:100%; min-width:0; min-height:48px; margin-top:5px; padding:0 12px; font-size:16px; color:var(--texto); background:#fff; border:1.5px solid var(--linea); border-radius:12px; }
+  input:focus,select:focus { outline:none; border-color:var(--rosa); box-shadow:0 0 0 3px var(--velo); }
+  .dos-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; align-items:end; }
+  .sw { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:48px; padding:4px 0; cursor:pointer; }
+  .sw small { display:block; color:var(--suave); font-size:14px; }
+  .sw input { appearance:none; -webkit-appearance:none; flex:none; width:50px; height:30px; margin:0; border-radius:30px; background:#D9D3D5; position:relative; transition:.2s; cursor:pointer; }
+  .sw input::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003; transition:.2s; }
+  .sw input:checked { background:var(--rosa); } .sw input:checked::after { left:23px; }
+  .dia { display:grid; grid-template-columns:92px 1fr; align-items:center; gap:4px 10px; padding:6px 0; border-bottom:1px solid var(--linea); }
+  .dia:last-of-type { border:0; } .dia .sw { min-height:40px; font-weight:500; justify-content:flex-end; flex-direction:row-reverse; gap:10px; }
+  .horas { display:flex; align-items:center; gap:4px; flex-wrap:wrap; } .horas input,.horas select { min-height:42px; padding:0 2px 0 6px; border:1.5px solid var(--linea); border-radius:10px; background:#fff; font-size:16px; } .horas select { flex:1 1 92px; min-width:0; } .horas select.sede { flex-basis:100%; }
+  .dias-chk { display:flex; flex-wrap:wrap; gap:6px; margin:5px 0 14px; } .dias-chk label { position:relative; } .dias-chk input { position:absolute; opacity:0; inset:0; margin:0; } .dias-chk span { display:grid; place-items:center; min-width:44px; min-height:42px; padding:0 12px; border-radius:12px; background:#fff; border:1.5px solid var(--linea); } .dias-chk input:checked + span { background:var(--velo); border-color:var(--rosa); color:var(--rosa-hondo); font-weight:600; } .dias-chk input:focus-visible + span { outline:3px solid var(--rosa); }
+  .datos { display:grid; grid-template-columns:auto 1fr; gap:5px 14px; margin:12px 0; } .datos span { color:var(--suave); } .datos b { font-weight:500; overflow-wrap:anywhere; }
+  .motivo { background:#FFF4E5; color:#7A4A00; border-radius:12px; padding:10px 12px; margin:12px 0; }
+  .cap { display:block; max-width:100%; max-height:420px; margin:12px auto 0; border-radius:12px; }
+  .vacio { text-align:center; color:var(--suave); padding:34px 20px; background:var(--carta); border-radius:16px; }
+  .pin { min-height:100vh; min-height:100dvh; display:grid; place-content:center; text-align:center; gap:14px; padding:20px; } .pin input { justify-self:center; width:240px; height:60px; text-align:center; font-size:28px; letter-spacing:8px; border:1.5px solid var(--linea); border-radius:16px; background:#fff; }
+  .err { color:var(--mal); min-height:22px; margin:4px 0; }
+  dialog { border:0; padding:0; width:min(560px,100%); max-width:100%; max-height:92dvh; margin:auto auto 0; border-radius:22px 22px 0 0; background:var(--fondo); color:inherit; } dialog::backdrop { background:#1d1d1f66; }
+  @media (min-width:640px) { dialog { margin:auto; border-radius:22px; } }
+  #aprobar { width:min(520px,100%); height:100dvh; max-height:100dvh; margin:0 auto; border-radius:0; background:#fff; overflow:hidden; padding-bottom:env(safe-area-inset-bottom); } #aprobar[open] { display:flex; flex-direction:column; } #aprobar header { flex:none; margin:0; padding:calc(8px + env(safe-area-inset-top)) 8px 8px 18px; border-bottom:1px solid var(--linea); background:#fff; } #aprobar header button { width:44px; height:44px; font-size:20px; color:var(--suave); } #aprobar iframe { flex:1; width:100%; border:0; }
+  @media (min-width:640px) { #aprobar { height:min(860px,94dvh); margin:auto; border-radius:22px; } }
+  dialog form { padding:18px 18px calc(18px + env(safe-area-inset-bottom)); } dialog header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; } dialog h2 { margin:0; font-size:20px; }
+  .x { min-height:44px; padding:0 6px; color:var(--rosa); font-weight:500; }
+  .aviso { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translate(-50%,190px); max-width:calc(100% - 32px); width:max-content; background:#2C2426; color:#fff; padding:12px 18px; border-radius:14px; opacity:0; transition:.3s; pointer-events:none; z-index:20; } .aviso.ve { transform:translate(-50%,0); opacity:1; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="aprobar"></dialog>
+<dialog id="hoja"><form method="dialog" id="hojaF" novalidate></form><div class="aviso"></div></dialog>
+<div class="aviso" id="aviso" role="status"></div>
+<script src="config.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SEDES = { miraflores: 'Miraflores', surco: 'Surco' }, SEM = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], SEMT = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
+// Dibujos de línea de 24×24
+const DIB = { inicio: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', reservas: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>', disenos: '<circle cx="12" cy="12" r="8.500"/><path d="m8.500 12.300 2.400 2.400 4.800-5"/>', negocio: '<path d="M5 20v-6M12 20V5M19 20v-9"/>', mas: '<path d="M5 7h14M5 12h14M5 17h14"/>',
+  equipo: '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19c.6-3.300 3-5 6-5s5.400 1.700 6 5M16 5.400a3.300 3.300 0 0 1 0 6.200M17.500 14.300c1.900.7 3.100 2.300 3.500 4.700"/>', servicios: '<path d="M4 5h7l9 9-6.500 6.500-9-9zM8 8.900v.1"/>', horarios: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.200 2"/>', bloqueos: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4M9.500 13l5 4.500M14.500 13l-5 4.500"/>', adelanto: '<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.600"/>', clientas: '<path d="M12 20s-7.500-4.500-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10C19.500 15.500 12 20 12 20z"/>', salon: '<circle cx="12" cy="12" r="3"/><path d="M12 3.500v3M12 17.500v3M3.500 12h3M17.500 12h3M6 6l2.100 2.100M15.900 15.900 18 18M18 6l-2.100 2.100M8.100 15.900 6 18"/>',
+  enlace: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>', buscar: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', idea: '<path d="M9 17.500h6M10 20.500h4M12 3.500a6 6 0 0 0-3.500 10.900c.4.300.5.700.5 1.100h6c0-.4.100-.8.500-1.100A6 6 0 0 0 12 3.500z"/>', flecha: '<path d="m9 6 6 6-6 6"/>' };
+const ic = k => { const s = document.createElement('span'); s.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DIB[k] + '</svg>'; return s.firstChild; };
+const BARRA = [['inicio', 'Inicio'], ['reservas', 'Reservas'], ['disenos', 'Aprobar'], ['negocio', 'Negocio'], ['mas', 'Más']];
+// Lo que se toca de vez en cuando, agrupado por para qué sirve: [clave, nombre, para qué, dato de ahora]
+const MENU = [['Equipo y horarios', [['equipo', 'Manicuristas', 'Quiénes atienden, sus días y quién viene el domingo'], ['horarios', 'Horario de las sedes', 'A qué hora se abre y se cierra'], ['bloqueos', 'Días especiales y refrigerios', 'Refrigerios, feriados, cierres y vacaciones']]],
+  ['Servicios y pagos', [['servicios', 'Servicios y precios', 'Nombre, precio, duración y sede'], ['adelanto', 'Adelanto', 'Monto y número de Yape o Plin']]],
+  ['Clientas', [['clientas', 'Buscar clientas', 'Sus visitas y si pueden ver los packs']]], ['Ajustes', [['salon', 'Salón', 'Direcciones, avisos, resumen y conexiones']]]];
+const RUTAS = BARRA.map(x => x[0]).concat(...MENU.map(g => g[1].map(x => x[0])));
+let D = null, tab = 'inicio', pendientes = 0, sesion = ''; try { sesion = localStorage.getItem('essence_admin') || ''; } catch (e) {}
+const si = v => /^si$/i.test(v);
+
+function el(tag, props, ...h) {
+  const n = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => { if (v == null || v === false) return; if (k === 'on') n.addEventListener('click', v); else if (k === 'class') n.className = v; else if (k in n) n[k] = v; else n.setAttribute(k, v); });
+  n.append(...h.flat(5).filter(x => x != null && x !== false)); return n;
+}
+let at;
+function aviso(t) { const c = $('hoja').open ? $('hoja').querySelector('.aviso') : $('aviso'); c.textContent = t; c.classList.add('ve'); clearTimeout(at); at = setTimeout(() => document.querySelectorAll('.aviso').forEach(x => x.classList.remove('ve')), 3500); }
+async function api(action, datos) {
+  let j;
+  try { j = await (await fetch(window.API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, sesion }, datos)) })).json(); }
+  catch (e) { throw new Error('Sin conexión. Intenta otra vez.'); }
+  if (!j.ok) { if (j.codigo === 'SESION') { sesion = ''; entrar(j.error); } throw Object.assign(new Error(j.error), { codigo: j.codigo }); }
+  return j;
+}
+const adm = (a, d) => api('adm.' + a, d);
+async function con(b, fn, listo) {
+  const t = b.textContent; b.disabled = true; b.textContent = 'Guardando…';
+  try { await fn(); if (listo) aviso(listo); return true; } catch (e) { aviso(e.message); return e; } finally { b.disabled = false; b.textContent = t; }
+}
+/** Primer toque pregunta, segundo ejecuta */
+function doble(txt, seguro, clase, fn) { const b = el('button', { class: 'btn ' + clase, type: 'button' }, txt); let l = false; b.onclick = () => { if (!l) { l = true; b.textContent = seguro; setTimeout(() => { if (!b.disabled) { l = false; b.textContent = txt; } }, 3500); return; } fn(b); }; return b; }
+
+// ============ ENTRADA ============
+function entrar(msg) {
+  if ($('hoja').open) $('hoja').close();
+  const i = el('input', { type: 'password', inputMode: 'numeric', autocomplete: 'current-password', 'aria-label': 'PIN' }), er = el('p', { class: 'err', role: 'alert' }, msg || ''), b = el('button', { class: 'btn' }, 'Entrar');
+  $('app').replaceChildren(el('form', { class: 'pin', onsubmit: async ev => { ev.preventDefault(); b.disabled = true; er.textContent = ''; try { const j = await api('login', { pin: i.value.trim() }); sesion = j.sesion; try { localStorage.setItem('essence_admin', sesion); } catch (x) {} D = j; pintar(); } catch (e) { er.textContent = e.message; i.select(); } b.disabled = false; } }, el('h1', { style: 'margin:0' }, 'Reservas Essence'), i, b, er, enBooking && el('a', { href: '../', style: 'padding:12px;color:var(--rosa-hondo);font-weight:500;text-decoration:none' }, 'Volver a Booking'), el('div', { style: 'max-width:340px' }, apCaja)));
+  if (!IPHONE) i.focus();
+}
+async function recargar() { D = await adm('datos'); }
+
+// ============ ESTRUCTURA ============
+const VISTAS = {};
+function pintar() {
+  tab = ruta();
+  const raiz = BARRA.some(x => x[0] === tab) ? tab : 'mas';
+  const nav = el('nav', { 'aria-label': 'Menú' }, BARRA.map(([k, t]) => el('button', { id: 'b_' + k, 'aria-current': String(k === raiz), on: () => { if (tab === k) { scrollTo({ top: 0, behavior: 'smooth' }); pintar(); } else ir(k); } }, ic(k), t)));
+  $('app').replaceChildren(el('div', { class: 'marco' }, enBooking && raiz === tab && el('a', { class: 'volver', href: '../', style: 'text-decoration:none' }, el('span', { style: 'transform:rotate(180deg);display:inline-flex' }, ic('flecha')), 'Booking'), raiz !== tab && !(tab === 'servicios' && verSedes) && el('button', { class: 'volver', on: () => ir('mas') }, el('span', { style: 'transform:rotate(180deg);display:inline-flex' }, ic('flecha')), 'Más'), el('div', { id: 'v' })), nav);
+  $('v').append(...[VISTAS[tab]()].flat(5).filter(Boolean)); marcar();
+}
+// Cada pantalla tiene su dirección: el botón "atrás" del celular funciona
+const ruta = () => { const h = location.hash.slice(1); return RUTAS.includes(h) ? h : 'inicio'; };
+function ir(k) { if (ruta() === k) { pintar(); scrollTo(0, 0); } else location.hash = k; }
+/** Al volver a esta pestaña (por ejemplo, después de aprobar) se ve lo último */
+// ============ APROBAR AQUÍ MISMO ============
+const deEnlace = u => { const q = /diseno\.html\?([^#]*)/.exec(u || ''), p = q && new URLSearchParams(q[1]); return p && p.get('id') && p.get('k') ? { id: p.get('id'), k: p.get('k') } : null; };
+const deHash = () => { const q = /^#aprobar=([^.]+)\.(.+)$/.exec(location.hash); return q ? { id: decodeURIComponent(q[1]), k: decodeURIComponent(q[2]) } : null; };
+let porEnlace = false;
+/** La aprobación se abre encima del Admin. La llave del enlace alcanza: quien viene de un aviso aprueba sin poner el PIN */
+function abreAprobar(a) {
+  const h = $('aprobar'), f = el('iframe', { title: 'Aprobar', src: 'aprobar.html?id=' + encodeURIComponent(a.id) + '&k=' + encodeURIComponent(a.k) });
+  h.replaceChildren(el('header', {}, el('b', {}, 'Por aprobar'), el('button', { type: 'button', 'aria-label': 'Cerrar', on: () => h.close() }, '✕')), f); h.hecho = false; if (!h.open) h.showModal();
+}
+const abreUrl = u => { const a = deEnlace(u); if (a) { window.focus(); abreAprobar(a); } else if (u) abreFuera(u); };
+$('aprobar').addEventListener('close', () => {
+  const h = $('aprobar'); h.replaceChildren();
+  // Vino de un aviso y ya hay otro Admin abierto en la computadora: esta pestaña sobra
+  if (porEnlace && h.hecho && AL.ok && AL.cfg.on && !AL.lider) window.close();
+  porEnlace = false; if (D && sesion && ['inicio', 'disenos'].includes(ruta())) pintar();
+});
+addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.essence !== 'aprobar') return; const h = $('aprobar'); if (e.data.hecho) h.hecho = true; if (e.data.cerrar && h.open && (sesion || !e.data.solo)) h.close();          // sin PIN se queda en "¡Listo!" en vez de saltar a pedirlo
+  });
+document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('a[href*="diseno.html?"]'), a = x && deEnlace(x.href); if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); abreAprobar(a); } });
+/** Entró desde un aviso */
+function desdeAviso() { const a = deHash(); if (!a) return; ultAviso.u = a.id; ultAviso.t = Date.now(); history.replaceState(null, '', '#disenos'); porEnlace = true; abreAprobar(a); }
+let salio = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { salio = Date.now(); return; } if (D && sesion && salio && Date.now() - salio > 2000 && !$('hoja').open && ['inicio', 'disenos'].includes(ruta())) pintar(); });
+addEventListener('hashchange', () => { if (deHash()) { desdeAviso(); if (D && sesion) pintar(); return; } if (!D || !sesion) return; if ($('hoja').open) $('hoja').close(); verSedes = false; pintar(); scrollTo(0, 0); });
+/** Globitos con lo que falta hacer */
+function marcar() { [['reservas', pendientes], ['disenos', D.disenos_pendientes]].forEach(([k, n]) => { const b = $('b_' + k); if (!b) return; const i = b.querySelector('i'); if (i) i.remove(); if (n) b.append(el('i', { 'aria-label': n + ' por hacer' }, n)); }); }
+const lista = (items, vacio) => items.length ? el('div', { style: 'margin-bottom:14px' }, items) : el('div', { class: 'vacio', style: 'margin-bottom:14px' }, vacio);
+const campo = (t, props) => el('label', { class: 'c' }, t, el('input', props));
+const interruptor = (t, sub, name, on) => el('label', { class: 'sw' }, el('span', {}, t, sub && el('small', {}, sub)), el('input', { type: 'checkbox', name, checked: on }));
+const selec = (t, name, ops, val) => el('label', { class: 'c' }, t, el('select', { name }, ops.map(([v, x]) => el('option', { value: v, selected: v === val }, x))));
+
+function hoja(titulo, campos, guardar, borrar) {
+  const f = $('hojaF'), b = el('button', { class: 'btn', type: 'submit' }, 'Guardar');
+  f.replaceChildren(el('header', {}, el('h2', {}, titulo), el('button', { type: 'button', class: 'x', on: () => $('hoja').close() }, 'Cancelar')), ...campos.flat(5).filter(Boolean), el('div', { class: 'btns' }, borrar && doble('Eliminar', '¿Seguro?', 'mal', async x => { if (await con(x, borrar) === true) { $('hoja').close(); aviso('Eliminado'); pintar(); } }), b));
+  f.onsubmit = async ev => { ev.preventDefault(); if (await con(b, () => guardar(f)) === true) { $('hoja').close(); aviso('Guardado'); pintar(); } };
+  $('hoja').showModal(); $('hoja').scrollTop = 0;
+}
+/** Hoja solo para mirar o tocar, sin guardar */
+function hojaVer(titulo, hijos) { $('hojaF').replaceChildren(el('header', {}, el('h2', {}, titulo), el('button', { type: 'button', class: 'x', on: () => $('hoja').close() }, 'Cerrar')), ...hijos.flat(5).filter(Boolean)); $('hojaF').onsubmit = ev => ev.preventDefault(); $('hoja').showModal(); $('hoja').scrollTop = 0; }
+const v = (f, n) => f.elements[n].type === 'checkbox' ? (f.elements[n].checked ? 'SI' : 'NO') : f.elements[n].value.trim();
+const item = (tabla, o) => adm('guardar', { tabla, item: o }).then(r => recargar().then(() => { if (r.reasignar) setTimeout(() => aviso(r.reasignar + (r.reasignar > 1 ? ' clientas volvieron' : ' clienta volvió') + ' a Por aprobar: elige quién la atiende.'), 900); }));
+const quitar = (tabla, id) => id ? () => adm('eliminar', { tabla, id }).then(recargar) : null;
+
+const h12 = t => { const [h, m] = t.split(':'); return (h % 12 || 12) + ':' + m + (h < 12 ? ' am' : ' pm'); };
+function selHora(name, val, eti) {
+  const l = []; for (let m = 360; m <= 1410; m += 30) l.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  if (!l.includes(val)) { l.push(val); l.sort(); }
+  return el('select', { name, 'aria-label': eti }, l.map(t => el('option', { value: t, selected: t === val }, h12(t))));
+}
+/** Siete días con apertura/cierre. conSede agrega "en qué sede" ese día. */
+function semana(o, pre, conSede) {
+  const filas = SEM.map(d => {
+    const m = /^(\d\d?:\d\d)-(\d\d?:\d\d)(?:@(\w+))?$/.exec(o[d] || ''), on = !!m, z = x => x.padStart(5, '0');
+    const c = el('input', { type: 'checkbox', name: pre + d, checked: on }), a = selHora(pre + d + 'a', z(m ? m[1] : '10:00'), 'Desde'), b = selHora(pre + d + 'b', z(m ? m[2] : '20:00'), 'Hasta');
+    const h = el('div', { class: 'horas' }, a, 'a', b, conSede && el('select', { class: 'sede', name: pre + d + 's', 'aria-label': 'Sede ese día' }, [['', 'Ambas sedes'], ['miraflores', 'Miraflores'], ['surco', 'Surco']].map(([k, t]) => el('option', { value: k, selected: k === (m && m[3] || '') }, t))));
+    h.style.display = on ? '' : 'none'; c.onchange = () => { h.style.display = c.checked ? '' : 'none'; };
+    return el('div', { class: 'dia' }, el('label', { class: 'sw' }, SEMT[d], c), h);
+  });
+  return [filas, el('button', { type: 'button', class: 'x', on: ev => { const f = ev.target.form; SEM.slice(1, 6).forEach(d => { ['', 'a', 'b', 's'].forEach(k => { const x = f.elements[pre + 'lun' + k], y = f.elements[pre + d + k]; if (x && y) { if (x.type === 'checkbox') { y.checked = x.checked; y.onchange(); } else y.value = x.value; } }); }); } }, 'Copiar lunes a martes–sábado')];
+}
+function leerSemana(f, pre) { const o = {}; SEM.forEach(d => { const s = f.elements[pre + d + 's']; o[d] = f.elements[pre + d].checked ? f.elements[pre + d + 'a'].value + '-' + f.elements[pre + d + 'b'].value + (s && s.value ? '@' + s.value : '') : ''; }); return o; }
+
+// ============ INICIO ============
+const DIASL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const enLima = n => new Date(Date.now() - 5 * 36e5 + (n || 0) * 864e5), aISO = d => d.toISOString().slice(0, 10), largo = f => { const d = new Date(f + 'T00:00:00Z'); return DIASL[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MESESL[d.getUTCMonth()]; };
+const hm = m => (Math.floor(m / 60) % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (m < 720 ? ' am' : ' pm'), plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+let verDia = '', verSede = ''; try { verSede = localStorage.getItem('essence_sede') || ''; } catch (e) {}
+const segmento = (ops, val, fn) => el('div', { class: 'seg', role: 'group' }, ops.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === val), on: () => fn(k) }, t)));
+VISTAS.inicio = () => {
+  const tareas = el('div', {}, el('div', { class: 'vacio' }, 'Mirando qué falta…')), agenda = el('div'), hoy = aISO(enLima());
+  if (!verDia || verDia < hoy) verDia = hoy;
+  const tarea = (n, t, s, on) => el('button', { class: 'tarea', on }, el('span', { class: 'bola' }, n), el('span', {}, el('b', {}, t), el('small', {}, s)), ic('flecha'));
+  const pintarTareas = r => {
+    pendientes = r.pagos; D.disenos_pendientes = r.aprobar; marcar();
+    const l = [r.pagos && tarea(r.pagos, plural(r.pagos, 'pago por revisar', 'pagos por revisar').replace(/^\d+ /, '').replace(/^./, x => x.toUpperCase()), 'Mira la captura y aprueba o rechaza', () => ir('reservas')), r.aprobar && tarea(r.aprobar, r.aprobar === 1 ? 'Clienta espera su precio' : 'Clientas esperan su precio', 'Diseños y cabello por aprobar', () => ir('disenos')), r.domingo && tarea('?', '¿Quiénes vienen el domingo?', 'Elige a las del ' + Number(r.domingo.slice(8)) + ' de ' + MESESL[Number(r.domingo.slice(5, 7)) - 1], () => ir('equipo'))].filter(Boolean);
+    tareas.replaceChildren(...(l.length ? l : [el('div', { class: 'tarea' }, el('span', { class: 'bola ok' }, ic('disenos')), el('span', {}, el('b', {}, 'Todo al día'), el('small', {}, 'No hay nada pendiente')))]));
+  };
+  const cita = x => { const ya = verDia === hoy ? (enLima().getUTCHours() * 60 + enLima().getUTCMinutes()) : -1;
+    return el('button', { class: 'fila' + (ya >= x.fin ? ' pasada' : ''), on: () => verCita(x) }, el('div', { class: 'hora', style: 'flex:0 0 80px' }, hm(x.ini), el('small', {}, minutos(x.fin - x.ini))), el('div', {}, el('b', {}, (x.nueva ? '🆕 ' : '') + (x.nombre || 'Sin nombre')), el('small', {}, x.servicio || 'Sin servicio'), el('small', {}, (x.man || 'Cualquiera') + (verSede ? '' : ' · ' + SEDES[x.sede]))), ya >= x.ini && ya < x.fin && el('span', { class: 'chip ok' }, 'Ahora'), x.pagando ? el('span', { class: 'chip r' }, 'Pagando') : x.revisar && el('span', { class: 'chip r' }, 'Por revisar')); };
+  const verCita = x => { const t = x.tel && (x.tel.length === 9 ? '51' + x.tel : x.tel); hojaVer(x.nombre || 'Cita', [el('div', { class: 'datos' }, [['Cuándo', largo(verDia) + ', ' + hm(x.ini) + ' a ' + hm(x.fin)], ['Sede', SEDES[x.sede]], ['Servicio', x.servicio || 'Sin servicio'], ['Con', x.man || 'Cualquiera'], x.nueva && ['Clienta', 'Primera visita'], x.tel && ['Celular', x.tel], x.ig && ['Instagram', '@' + x.ig], ['Agendó por', x.web ? 'La web' : 'Mora o Booking']].filter(Boolean).map(([a, b]) => [el('span', {}, a), el('b', {}, b)])), el('div', { class: 'btns' }, x.ig && el('a', { class: 'btn', target: '_blank', rel: 'noopener', href: 'https://ig.me/m/' + encodeURIComponent(x.ig) }, 'Instagram'), t && el('a', { class: 'btn dos', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + t }, 'WhatsApp')), !x.ig && !t && el('p', { class: 'sub' }, 'Esta cita no tiene Instagram ni celular anotado.')]); };
+  let datos = null, turno = 0;
+  const pintarAgenda = () => {
+    const dias = el('div', { class: 'dias' }, [...Array(8).keys()].map(n => { const d = enLima(n), f = aISO(d); return el('button', { 'aria-pressed': String(f === verDia), 'aria-label': largo(f), on: () => { verDia = f; datos = null; pintarAgenda(); cargar(); } }, n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : SEMT[SEM[(d.getUTCDay() + 6) % 7]], el('b', {}, d.getUTCDate())); }));
+    const l = datos && datos.citas.filter(x => !verSede || x.sede === verSede);
+    agenda.replaceChildren(el('h2', {}, 'Citas' + (l ? ' · ' + l.length : '')), dias, segmento([['', 'Las dos'], ...Object.entries(SEDES)], verSede, k => { verSede = k; try { localStorage.setItem('essence_sede', k); } catch (e) {} pintarAgenda(); }), l ? lista(l.map(cita), 'No hay citas este día.') : el('div', { class: 'vacio' }, 'Cargando citas…'));
+    const a = dias.querySelector('[aria-pressed=true]'); if (a) dias.scrollLeft = a.offsetLeft - 90;
+  };
+  const cargar = () => { const y = ++turno; adm('dia', { fecha: verDia }).then(r => { if (y !== turno || tab !== 'inicio') return; datos = r; pintarTareas(r); pintarAgenda(); }).catch(e => { if (y === turno && tab === 'inicio') { tareas.replaceChildren(el('div', { class: 'vacio' }, e.message, el('div', { style: 'margin-top:12px' }, el('button', { class: 'btn dos', on: cargar }, 'Reintentar')))); } }); };
+  const acc = (k, t, on) => el('button', { on }, ic(k), t);
+  pintarAgenda(); cargar();
+  return [el('h1', {}, 'Hola 👋'), el('p', { class: 'sub' }, 'Hoy es ' + largo(hoy)), alCaja, apCaja, tareas, el('h2', {}, 'Hacer rápido'), el('div', { class: 'acc' }, acc('enlace', 'Enviar enlace a una clienta', () => hojaVer('Enlace para una clienta', [enlace()])), acc('bloqueos', 'Cerrar un día o unas horas', () => fBloq({ desde: verDia, hasta: verDia })), acc('horarios', 'Cambiar el horario de un día', () => fEsp({ fecha: '', abre: '10:00', cierra: '17:00' })), acc('buscar', 'Buscar una clienta', () => ir('clientas'))), agenda];
+};
+VISTAS.mas = () => {
+  const act = D.manicuristas.filter(m => si(m.activa)).length, vis = D.servicios.filter(s => si(s.visible)).length, hoy = aISO(enLima()), bl = D.bloqueos.filter(b => !b.hasta || b.hasta >= hoy).length + (D.turnos || []).filter(t => t.abre).length;
+  const dato = { equipo: act + ' activas', servicios: vis + ' visibles', bloqueos: bl ? plural(bl, 'próximo', 'próximos') : '', adelanto: si(D.config.adelanto_activo) ? 'S/ ' + D.config.adelanto_monto : 'Apagado' };
+  return [el('h1', {}, 'Más'), MENU.map(([g, l]) => [el('h2', {}, g), el('div', {}, l.map(([k, t, s]) => el('button', { class: 'fila', on: () => ir(k) }, el('span', { class: 'bola' }, ic(k)), el('div', {}, el('b', {}, t), el('small', {}, s)), dato[k] && el('span', { class: 'chip' }, dato[k]), ic('flecha'))))]), el('div', { style: 'margin-top:24px' }, el('button', { class: 'btn mal', style: 'width:100%', on: salir }, 'Cerrar sesión'))];
+};
+function salir() { try { localStorage.removeItem('essence_admin'); } catch (e) {} sesion = ''; entrar(); }
+
+// ============ NEGOCIO ============
+let per = 'semana', atras = 0, medEq = 'citas', medSe = 'citas', sedeMapa = 'miraflores';
+const nro = n => Math.round(n).toLocaleString('es-PE'), sol = n => 'S/ ' + nro(n), TONOS = ['#F8E6E8', '#EBC3CA', '#D893A0', '#B4586B', '#7E3346'], tono = p => TONOS[Math.min(4, Math.floor(p / 20))], hc = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+VISTAS.negocio = () => {
+  const caja = el('div', {}, el('div', { class: 'vacio' }, 'Sumando tus citas…')); let y = 0;
+  const cargar = fresco => { const n = ++y; caja.style.opacity = '.5'; adm('panel', { periodo: per, atras, fresco: !!fresco }).then(r => { if (n !== y || tab !== 'negocio') return; caja.style.opacity = ''; caja.replaceChildren(...panel(r, cargar).flat(5).filter(Boolean)); }).catch(e => { if (n !== y || tab !== 'negocio') return; caja.style.opacity = ''; caja.replaceChildren(el('div', { class: 'vacio' }, e.message)); }); };
+  const arriba = el('div'); const cab = () => arriba.replaceChildren(segmento([['semana', 'Semana'], ['mes', 'Mes']], per, k => { per = k; atras = 0; cab(); cargar(); }));
+  cab(); cargar(); return [el('h1', {}, 'Tu negocio'), el('p', { class: 'sub' }, 'Todas las citas del calendario: web, Mora y Booking.'), arriba, caja];
+};
+function barras(l, med, fmt, vacio) {
+  const v = l.slice().sort((a, b) => b[med] - a[med]).filter(x => x[med] > 0), max = Math.max(1, ...v.map(x => x[med]));
+  return v.length ? v.map(x => { const d = el('small', { hidden: true }, [plural(x.citas, 'cita', 'citas'), x.ventas ? sol(x.ventas) + ' aprox.' : '', x.horas ? x.horas + ' h atendiendo' : ''].filter(Boolean).join(' · ')), txt = el('em', {}, fmt(x[med])), b = el('button', { class: 'barra', 'aria-expanded': 'false', on: () => { d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); } }, el('span', {}, x.n), el('div', {}, el('i', { style: 'width:calc((100% - 74px) * ' + (x[med] / max).toFixed(3) + ')' }), txt), d); return b; }) : el('p', { class: 'sub', style: 'margin:0' }, vacio);
+}
+/** Qué haría con estos números: solo aparece cuando hay datos suficientes */
+function ideas(r) {
+  const out = [], FR = [[11, 14], [14, 17], [17, 21]], tramos = [];
+  Object.keys(SEDES).forEach(s => [1, 2, 3, 4, 5, 6, 0].forEach(d => FR.forEach(([a, b]) => { const v = []; for (let h = a; h < b; h++) { const p = r.mapa[s][d + '_' + h]; if (p !== undefined) v.push(p); } if (v.length > 1) tramos.push({ s, d, a, b, p: Math.round(v.reduce((t, x) => t + x, 0) / v.length) }); })));
+  const cu = t => (t.d === 0 || t.d === 6 ? 'los ' + DIASL[t.d] + 's' : 'los ' + DIASL[t.d]) + ' de ' + hc(t.a) + ' a ' + hc(t.b);
+  if (r.act.citas >= 12) {
+    const lleno = tramos.slice().sort((a, b) => b.p - a.p)[0], vacio = tramos.slice().sort((a, b) => a.p - b.p)[0];
+    if (vacio && vacio.p < 40) out.push([SEDES[vacio.s] + ' queda casi vacío ' + cu(vacio), 'Solo ' + vacio.p + ' % ocupado. Es el mejor momento para una promo o para invitar a retoques.']);
+    if (lleno && lleno.p >= 80) out.push([SEDES[lleno.s] + ' se llena ' + cu(lleno), lleno.p + ' % ocupado. Con una persona más en ese horario entrarían más citas.']);
+  }
+  const w = r.web; if (w.eligieron >= 5 && w.confirmaron / w.eligieron < .7) out.push([(w.eligieron - w.confirmaron) + ' de ' + w.eligieron + ' eligieron hora y no pagaron', 'Escríbeles: ya querían su cita. Sus nombres llegan en el resumen de los lunes.']);
+  if (r.aprobar.espera > 45 && r.aprobar.n >= 3) out.push(['Aprobar un precio demora ' + minutos(r.aprobar.espera), 'Mientras más rápido sale el enlace, menos clientas se enfrían.']);
+  const sa = r.equipo.find(x => x.n === 'Sin asignar'); if (sa && r.act.citas >= 8 && sa.citas / r.act.citas > .25) out.push([plural(sa.citas, 'cita no tiene', 'citas no tienen') + ' manicurista anotada', 'Asígnalas en Booking para saber de verdad quién atiende más.']);
+  if (r.act.citas >= 12 && r.ant.citas >= 8) { const a = r.act.nuevas / r.act.citas, b = r.ant.nuevas / r.ant.citas; if (a < b - .1) out.push(['Llegan menos clientas nuevas que antes', 'De ' + Math.round(b * 100) + ' % a ' + Math.round(a * 100) + ' % de las citas. Conviene mover anuncios o historias con los packs.']); }
+  return out.slice(0, 4);
+}
+function panel(r, cargar) {
+  const f = x => Number(x.slice(8)) + ' ' + MESESL[Number(x.slice(5, 7)) - 1].slice(0, 3), mes = per === 'mes', antes = mes ? 'el mes anterior' : 'la semana anterior', tit = mes ? (t => t[0].toUpperCase() + t.slice(1))(MESESL[Number(r.desde.slice(5, 7)) - 1]) + ' ' + r.desde.slice(0, 4) : 'Del ' + f(r.desde) + ' al ' + f(r.hasta);
+  const cambio = (a, b) => { if (!b) return el('small', {}, 'Sin datos para comparar'); const p = Math.round((a - b) / b * 100); return el('small', { class: p > 0 ? 'sube' : p < 0 ? 'baja' : '' }, p === 0 ? 'Igual que ' + antes : (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + ' % vs. ' + antes); };
+  const cifra = (t, v, x) => el('div', { class: 'cifra' }, el('span', {}, t), el('b', {}, v), x), tk = x => x.conPrecio ? x.ventas / x.conPrecio : 0, cajaEq = el('div'), cajaSe = el('div'), cajaMa = el('div'), id = ideas(r), sinP = r.act.citas - r.act.conPrecio;
+  const pEq = () => cajaEq.replaceChildren(segmento([['citas', 'Citas'], ['ventas', 'Ventas'], ['horas', 'Horas']], medEq, k => { medEq = k; pEq(); }), ...[barras(r.equipo, medEq, medEq === 'ventas' ? sol : medEq === 'horas' ? n => n + ' h' : nro, 'Todavía no hay citas en este periodo.')].flat());
+  const pSe = () => cajaSe.replaceChildren(segmento([['citas', 'Más pedidos'], ['ventas', 'Más venden']], medSe, k => { medSe = k; pSe(); }), ...[barras(r.servicios, medSe, medSe === 'ventas' ? sol : nro, 'Todavía no hay citas en este periodo.')].flat());
+  const pMa = () => {
+    const m = r.mapa[sedeMapa], ks = Object.keys(m), hs = [...new Set(ks.map(k => Number(k.split('_')[1])))].sort((a, b) => a - b), dice = el('p', { class: 'sub', role: 'status', style: 'margin:12px 0 0' }, 'Toca un cuadro para ver cuánto se ocupó.');
+    cajaMa.replaceChildren(segmento(Object.entries(SEDES), sedeMapa, k => { sedeMapa = k; pMa(); }), hs.length ? el('div', { class: 'mapa' }, el('span'), [1, 2, 3, 4, 5, 6, 0].map(d => el('span', {}, SEMT[SEM[(d + 6) % 7]])), hs.map(h => [el('span', {}, hc(h)), [1, 2, 3, 4, 5, 6, 0].map(d => { const p = m[d + '_' + h]; if (p === undefined) return el('span'); const t = DIASL[d][0].toUpperCase() + DIASL[d].slice(1) + ', ' + hc(h) + ': ' + p + ' % ocupado'; const b = el('button', { style: 'background:' + tono(p), title: t, 'aria-label': t, 'aria-pressed': 'false', on: () => { cajaMa.querySelectorAll('.mapa [aria-pressed=true]').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); dice.textContent = t; } }); return b; })])) : el('p', { class: 'sub' }, 'Todavía no hay días trabajados en este periodo.'), hs.length && el('div', { class: 'escala' }, el('span', {}, 'Vacío'), TONOS.map(c => el('i', { style: 'background:' + c })), el('span', {}, 'Lleno')), hs.length && dice);
+  };
+  pEq(); pSe(); pMa();
+  return [el('div', { class: 'per' }, el('button', { 'aria-label': 'Anterior', on: () => { atras++; cargar(); } }, '‹'), el('b', {}, tit), el('button', { 'aria-label': 'Siguiente', disabled: !atras, on: () => { atras--; cargar(); } }, '›')),
+    el('div', { class: 'cifras' }, cifra('Ventas aprox.', sol(r.act.ventas), cambio(r.act.ventas, r.ant.ventas)), cifra('Citas atendidas', nro(r.act.citas), cambio(r.act.citas, r.ant.citas)), cifra('Clientas nuevas', nro(r.act.nuevas), cambio(r.act.nuevas, r.ant.nuevas)), cifra('Venta por cita', sol(tk(r.act)), cambio(tk(r.act), tk(r.ant)))),
+    r.abierto && el('p', { class: 'sub' }, 'Hasta ahora. Quedan ' + plural(r.falta.citas, 'cita agendada', 'citas agendadas') + (r.falta.ventas ? ', ' + sol(r.falta.ventas) + ' más' : '') + '. Se compara con ' + antes + ' a la misma altura.'),
+    id.length ? el('div', { class: 'carta' }, el('b', { style: 'font-size:18px' }, 'Qué puedes hacer'), id.map(([a, b]) => el('div', { class: 'idea' }, ic('idea'), el('div', {}, el('b', {}, a), el('small', {}, b))))) : null,
+    el('h2', {}, 'Por sede'), el('div', { class: 'carta' }, r.ocupacion.map((o, n) => { const s = r.sedes.find(x => x.n === o.n) || { citas: 0, ventas: 0 }; return el('div', { style: n ? 'margin-top:18px' : '' }, el('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, el('b', { style: 'font-weight:600' }, o.n), el('span', {}, sol(s.ventas))), el('div', { class: 'medidor' }, el('i', { style: 'width:' + (o.pct || 0) + '%' })), el('small', { class: 'sub', style: 'margin:0;font-size:14px' }, plural(s.citas, 'cita', 'citas') + (o.pct === null ? '' : ' · ' + o.pct + ' % ocupado · ' + nro(o.vacias) + ' horas sin citas'))); })),
+    el('h2', {}, 'Equipo'), el('div', { class: 'carta' }, cajaEq), el('h2', {}, 'Servicios'), el('div', { class: 'carta' }, cajaSe), el('h2', {}, 'Cuándo se llena'), el('div', { class: 'carta' }, cajaMa),
+    el('h2', {}, 'Reservas por la web'), el('div', { class: 'carta' }, r.web.enlaces || r.web.eligieron ? [barras([{ n: 'Recibieron su enlace', citas: r.web.enlaces }, { n: 'Eligieron su hora', citas: r.web.eligieron }, { n: 'Confirmaron', citas: r.web.confirmaron }].map(x => Object.assign({ ventas: 0, horas: 0 }, x)), 'citas', nro, ''), el('p', { class: 'sub', style: 'margin:10px 0 0' }, 'Adelantos recibidos: ' + sol(r.web.adelantos))] : el('p', { class: 'sub', style: 'margin:0' }, 'Aún no hay reservas por la web en este periodo.')),
+    el('details', { style: 'margin:22px 0 10px' }, el('summary', { style: 'min-height:44px;color:var(--rosa-hondo);font-weight:500;cursor:pointer' }, 'Cómo se calcula'), el('p', { class: 'sub' }, 'Las ventas son aproximadas: se usa el precio de tu lista según el servicio escrito en cada cita, sin diseños ni descuentos. En cabello se usa el precio “desde”. La ocupación compara las horas con cita contra las horas de trabajo del equipo que tienes hoy.'), sinP ? el('p', { class: 'sub' }, 'A ' + plural(sinP, 'cita no le', 'citas no les') + ' reconocí el precio: ' + r.sin.map(([t, n]) => '“' + t + '”' + (n > 1 ? ' (' + n + ')' : '')).join(', ') + '.') : null, el('button', { class: 'btn dos', on: () => cargar(true) }, 'Actualizar ahora'))];
+}
+
+// ============ RESERVAS ============
+VISTAS.reservas = () => {
+  const caja = el('div', {}, el('div', { class: 'vacio' }, 'Cargando reservas…'));
+  const cargar = () => adm('reservas').then(r => {
+    if (tab !== 'reservas') return;
+    if (pendientes !== r.pendientes.length) { pendientes = r.pendientes.length; marcar(); }
+    caja.replaceChildren(el('h2', {}, 'Por revisar'), ...(r.pendientes.length ? r.pendientes.map(x => pendiente(x, cargar)) : [el('div', { class: 'vacio' }, 'Nada por revisar.')]),
+      el('h2', {}, 'Últimas reservas web'), lista(r.ultimas.map(x => el('div', { class: 'fila', style: x.referencia ? 'flex-wrap:wrap' : null }, el('div', { style: x.referencia ? 'flex:1 1 100%' : null }, el('b', {}, (si(x.nueva) ? '🆕 ' : '') + x.nombre), el('small', {}, x.cuando + ' · ' + SEDES[x.sede]), el('small', {}, x.servicio + ' · ' + x.manicurista + ' · ' + x.telefono)),
+        x.referencia && el('button', { class: 'chip r', style: 'min-height:36px', on: ev => { const b = ev.currentTarget; b.disabled = true; adm('captura', { id: x.id, cual: 'referencia' }).then(r => b.closest('.fila').after(el('img', { class: 'cap', src: r.imagen, alt: 'Diseño que quiere' }))).catch(e => { b.disabled = false; aviso(e.message); }); } }, 'Diseño'),
+        x.captura && el('button', { class: 'chip r', style: 'min-height:36px', on: ev => { const b = ev.currentTarget; b.disabled = true; adm('captura', { id: x.id }).then(r => b.closest('.fila').after(el('img', { class: 'cap', src: r.imagen, alt: 'Captura del pago' }))).catch(e => { b.disabled = false; aviso(e.message); }); } }, 'Captura'),
+        el('span', { class: 'chip ' + (x.estado === 'CONFIRMADA' ? 'ok' : 'mal') }, x.estado === 'RECHAZADA' ? 'Rechazada' : x.pagado === 'total' ? 'Pagó total' : Number(x.pagado) ? 'S/ ' + x.pagado : 'Confirmada'))), 'Aún no hay reservas web.'));
+  }).catch(e => { if (tab === 'reservas') caja.replaceChildren(el('div', { class: 'vacio' }, e.message)); });
+  cargar();
+  return [el('h1', {}, 'Reservas de la web'), el('p', { class: 'sub' }, 'Los pagos que Mora no pudo confirmar sola y las últimas reservas.'), caja];
+};
+/** Enlace personal: con él la web reconoce a la clienta */
+function enlace() {
+  const u = el('input', { placeholder: '@usuario', autocapitalize: 'none', autocomplete: 'off', spellcheck: false }), n = el('input', { placeholder: 'Nombre (opcional)', autocomplete: 'off' });
+  const armar = () => { const x = u.value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[\/?].*$/, ''); if (!/^[a-z0-9._]{1,30}$/.test(x)) { aviso('Escribe el usuario de Instagram'); u.focus(); return null; } return { x, url: WEB + '?ig=' + encodeURIComponent(x) + (n.value.trim() ? '&n=' + encodeURIComponent(n.value.trim()) : '') }; };
+  const copiar = d => (navigator.clipboard ? navigator.clipboard.writeText(d.url) : Promise.reject()).then(() => aviso('Enlace copiado: pégalo en su chat'), () => aviso(d.url));
+  return el('div', { class: 'carta' }, el('b', {}, 'Enlace para una clienta'), el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'La web la saluda y sabe si es su primera visita.'), el('div', { class: 'dos-col c' }, u, n), el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn dos', on: () => { const d = armar(); if (d) copiar(d); } }, 'Copiar'), el('button', { type: 'button', class: 'btn', on: () => { const d = armar(); if (d) { copiar(d); abreFuera('https://ig.me/m/' + d.x); } } }, 'Copiar y abrir chat')));
+}
+function pendiente(x, cargar) {
+  const monto = el('input', { type: 'number', step: 'any', min: 0, inputMode: 'decimal', value: Number(x.ia_monto) || x.adelanto_req }), cap = el('div');
+  if (x.captura) { const b = el('button', { class: 'btn dos', style: 'width:100%', on: () => { b.disabled = true; b.textContent = 'Abriendo…'; adm('captura', { id: x.id }).then(r => cap.replaceChildren(el('img', { class: 'cap', src: r.imagen, alt: 'Captura del pago' }))).catch(e => { b.disabled = false; b.textContent = 'Ver captura'; aviso(e.message); }); } }, 'Ver captura'); cap.append(b); }
+  let forzar = false;
+  const tel = x.telefono.length === 9 ? '51' + x.telefono : x.telefono;
+  const carta = el('div', { class: 'carta' });
+  const decidir = async (b, accion) => {
+    const r = await con(b, () => adm('decidir', { id: x.id, accion, monto: Number(monto.value), forzar }));
+    if (r !== true) { if (r.codigo === 'OCUPADO') { forzar = true; ap.textContent = 'Agendar igual'; } return; }
+    const msg = accion === 'aprobar' ? 'Hola ' + x.nombre.split(' ')[0] + ', tu cita en Essence Studio ' + SEDES[x.sede] + ' quedó confirmada: ' + x.servicio + ', ' + x.cuando + '. ¡Te esperamos!' : 'Hola ' + x.nombre.split(' ')[0] + ', no pudimos confirmar tu cita del ' + x.cuando + ' en Essence Studio porque no logramos validar el adelanto. ¿Nos ayudas con la captura del pago?';
+    carta.replaceChildren(el('b', {}, x.nombre + (accion === 'aprobar' ? ': cita confirmada' : ': reserva rechazada')), el('div', { class: 'btns' }, el('a', { class: 'btn', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) }, 'Avisarle por WhatsApp'), el('button', { class: 'btn dos', on: cargar }, 'Listo')));
+  };
+  const ap = el('button', { class: 'btn', on: () => decidir(ap, 'aprobar') }, 'Aprobar');
+  carta.append(el('b', { style: 'font-size:18px' }, (si(x.nueva) ? '🆕 ' : '') + x.nombre), el('div', { class: 'sub', style: 'margin:0' }, x.cuando + ' · ' + SEDES[x.sede]),
+    el('div', { class: 'motivo' }, x.motivo || 'Por revisar'),
+    el('div', { class: 'datos' }, [['Servicio', x.servicio], ['Manicurista', x.manicurista], ['Celular', x.telefono], x.ig && ['Instagram', '@' + x.ig], ['Pedido', 'S/ ' + x.adelanto_req + (Number(x.precio) ? ' de S/ ' + x.precio : '')], x.ia_monto && ['Leído', 'S/ ' + x.ia_monto + ' · ' + (x.ia_destinatario || 'sin nombre') + ' · ' + (x.ia_fecha || 'sin fecha').replace('T', ' ')], x.nro_operacion && ['Operación', x.nro_operacion]].filter(Boolean).map(([a, b]) => [el('span', {}, a), el('b', {}, b)])),
+    x.referencia && el('button', { class: 'btn dos', style: 'width:100%;margin-bottom:10px', on: ev => { const b = ev.currentTarget; b.disabled = true; adm('captura', { id: x.id, cual: 'referencia' }).then(r => b.replaceWith(el('img', { class: 'cap', src: r.imagen, alt: 'Diseño que quiere' }))).catch(e => { b.disabled = false; aviso(e.message); }); } }, 'Ver diseño'),
+    cap, el('label', { class: 'c', style: 'margin:14px 0 0' }, 'Monto recibido (S/)', monto), el('div', { class: 'btns' }, doble('Rechazar', '¿Rechazar?', 'mal', b => decidir(b, 'rechazar')), ap));
+  return carta;
+}
+
+// ============ DISEÑOS ============
+const minutos = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+VISTAS.disenos = () => {
+  const caja = el('div', {}, el('div', { class: 'vacio' }, 'Cargando diseños…'));
+  adm('disenos').then(r => {
+    if (tab !== 'disenos') return;
+    D.disenos_pendientes = r.pendientes.length; marcar();
+    const listo = r.ultimas >= 30 && r.aciertos / r.ultimas >= .9, pct = r.ultimas ? Math.round(r.aciertos / r.ultimas * 100) : 0;
+    const activar = si => async x => { if (await con(x, () => adm('config', { valores: { diseno_auto: si } })) === true) pintar(); };
+    const b = r.auto ? el('button', { class: 'btn dos', on: ev => activar('NO')(ev.currentTarget) }, 'Volver a que decida Mari') : listo ? el('button', { class: 'btn', on: ev => activar('SI')(ev.currentTarget) }, 'Que Mora decida sola') : r.ultimas ? doble('Que Mora decida sola', 'Aún aprende. ¿Activar?', 'dos', activar('SI')) : null;
+    const fila = d => el('a', { class: 'fila', style: 'text-decoration:none;color:inherit', href: d.url }, el('div', {}, el('b', {}, d.nombre || '@' + d.ig), el('small', {}, d.creada + (d.tipo ? ' · ' + (d.diseno || d.pide || 'Cabello') + (d.diseno ? ' · S/ ' + d.precio + ' · ' + minutos(Number(d.minutos)) : '') : d.diseno ? ' · ' + d.diseno + (Number(d.minutos) ? ' · +' + minutos(Number(d.minutos)) : '') : ''))), el('span', { class: 'chip r' }, d.diseno ? 'Corregir' : d.tipo ? 'Poner precio' : 'Ver foto'));
+    caja.replaceChildren(...[el('div', { class: 'carta' }, el('b', { style: 'font-size:18px' }, r.auto ? 'Mora decide sola' : listo ? 'Mora ya está lista' : 'Mora está aprendiendo'),
+        el('p', { class: 'sub', style: 'margin:4px 0 ' + (b ? '12px' : '0') }, !r.ultimas ? 'Los diseños básicos los resuelve sola. Los demás se los manda a Mari y aprende de sus respuestas.' : 'Coincidió con Mari en ' + r.aciertos + ' de ' + r.ultimas + ' (' + pct + ' %).' + (r.cortos ? ' En ' + r.cortos + ' calculó menos tiempo del necesario.' : '') + (r.auto ? ' Las fotos dudosas las sigue viendo Mari.' : listo ? ' Ya puedes dejar que decida.' : ' La meta: 30 fotos con 90 % de aciertos.')), b),
+      el('h2', {}, 'Esperando a Mari'), lista(r.pendientes.map(fila), 'Nada por aprobar.'), el('p', { class: 'sub', style: 'margin:10px 0 12px' }, r.celulares ? 'Los avisos le llegan a ' + r.celulares + (r.celulares > 1 ? ' celulares marcados. ' : ' celular marcado. ') : 'Los avisos le llegan a todo el salón.'), r.celulares ? doble('Volver a avisar a todo el salón', '¿Segura? Toca otra vez', 'dos', async x => { if (await con(x, () => adm('celulares'), 'Ahora le llegan a todas') === true) pintar(); }) : null, ...(r.hechos.length ? [el('h2', {}, 'Cabello con precio'), lista(r.hechos.map(fila), '')] : []), ...(r.autos.length ? [el('h2', {}, 'Resueltos por Mora'), lista(r.autos.map(fila), '')] : [])].filter(Boolean));
+  }).catch(e => { if (tab === 'disenos') caja.replaceChildren(el('div', { class: 'vacio' }, e.message)); });
+  return [el('h1', {}, 'Por aprobar'), apCaja, caja];
+};
+
+// ============ MANICURISTAS ============
+VISTAS.equipo = () => {
+  const ab = {}; D.manicuristas.forEach(m => { const a = m.nombre.slice(0, 3).toLowerCase(); (ab[a] = ab[a] || []).push(m.nombre); });
+  const rep = Object.values(ab).filter(x => x.length > 1);
+  return [el('h1', {}, 'Manicuristas'), domingos(), el('p', { class: 'sub' }, 'Registra a todas, también a las que no se reservan en línea (déjalas inactivas).'),
+    rep.map(x => el('div', { class: 'motivo' }, x.join(' y ') + ' comparten las 3 primeras letras. En el calendario no se distinguen: una cita de una bloquea a ambas. Cambia cómo escribes uno de los nombres, también en la app interna.')),
+    lista(D.manicuristas.map(m => el('button', { class: 'fila', on: () => fMan(m) }, m.foto && el('img', { src: m.foto, alt: '', style: 'width:46px;height:46px;border-radius:50%;flex:none' }), el('div', {}, el('b', {}, '[' + m.nombre.slice(0, 3) + '] ' + m.nombre), el('small', {}, (m.sedes ? m.sedes.split(',').map(s => SEDES[s]).join(' y ') : 'Sin sede') + ' · ' + (SEM.filter(d => m[d]).map(d => SEMT[d]).join(', ') || 'sin días'))), el('span', { class: 'chip ' + (si(m.activa) ? 'ok' : '') }, si(m.activa) ? 'Activa' : 'Inactiva'), m.hace && m.hace !== 'apoyo' && el('span', { class: 'chip r' }, m.hace === 'todo' ? 'Todo' : 'Cabello'))), 'Agrega a tu primera manicurista o impórtalas desde Salón.'),
+    el('button', { class: 'btn', on: () => fMan({ activa: 'SI', sedes: 'miraflores', nombre: '' }) }, 'Agregar manicurista')];
+};
+/** Quiénes vienen cada domingo a Miraflores: las fijas ya están; Mari toca a las otras y se guarda solo */
+const lima0 = n => new Date(Date.now() - 5 * 36e5 + n * 864e5), iso = d => d.toISOString().slice(0, 10);
+function domingos() {
+  const van = Number(D.config.domingo_van) || 0, act = D.manicuristas.filter(m => si(m.activa)), fijas = act.filter(m => m.dom && m.sedes.includes('miraflores')), otras = act.filter(m => !m.dom && m.hace !== 'cabello'), manos = fijas.filter(m => m.hace !== 'cabello').length;
+  const f0 = (7 - lima0(0).getUTCDay()) % 7, cerrado = f => (D.bloqueos || []).some(b => !b.manicurista && !b.dias && !b.hora_ini && (!b.sede || b.sede === 'miraflores') && b.desde <= f && (!b.hasta || b.hasta >= f));
+  const uno = n => {
+    const d = lima0(f0 + n * 7), f = iso(d), t = (D.turnos || []).find(x => x.fecha === f && x.sede === 'miraflores') || {}, el_ = new Set((t.quienes || '').split(',').filter(Boolean)), nota = el('small', { class: 'sub', style: 'margin:0' }), tit = 'Domingo ' + d.getUTCDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getUTCMonth()];
+    if (cerrado(f)) return el('div', { style: 'padding:12px 0;border-top:1px solid #0001' }, el('b', {}, tit), ' ', el('small', { class: 'sub' }, 'cerrado'));
+    const pintarN = () => { const k = manos + el_.size; nota.textContent = !el_.size ? 'Falta elegir. Mientras tanto se reciben hasta ' + van + ' a la vez, con “Cualquiera”.' : k < van ? 'Van ' + k + ' manicuristas, normalmente son ' + van + '.' : 'Listo: van ' + k + ' manicuristas.'; };
+    let cola = Promise.resolve();
+    const chips = otras.map(m => { const b = el('button', { type: 'button', class: 'chip', style: 'min-height:44px;padding:6px 14px', on: () => { el_.has(m.id) ? el_.delete(m.id) : el_.add(m.id); ver(); const l = [...el_]; cola = cola.then(() => adm('turno', { fecha: f, sede: 'miraflores', quienes: l })).then(() => { D.turnos = (D.turnos || []).filter(x => x !== t); t.fecha = f; t.sede = 'miraflores'; t.quienes = l.join(','); D.turnos.push(t); aviso('Guardado'); }).catch(e => aviso(e.message)); } }, m.nombre); const ver = () => { const s = el_.has(m.id); b.className = 'chip ' + (s ? 'ok' : ''); b.style.opacity = s ? '1' : '.6'; b.setAttribute('aria-pressed', String(s)); pintarN(); }; ver(); return b; });
+    pintarN();
+    return el('div', { style: 'padding:12px 0;border-top:1px solid #0001' }, el('b', { style: 'display:block' }, tit), nota, el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px' }, fijas.map(m => el('span', { class: 'chip r', style: 'min-height:44px;padding:6px 14px;display:inline-flex;align-items:center' }, m.nombre + ' · fija')), chips));
+  };
+  return el('div', { class: 'carta', style: 'margin-bottom:18px' }, el('b', { style: 'font-size:18px' }, '¿Quiénes vienen el domingo?'), el('p', { class: 'sub', style: 'margin:2px 0 10px' }, 'Miraflores. Toca a las que van; se guarda solo.'), [0, 1, 2, 3].map(uno));
+}
+function fMan(m) {
+  const s = m.sedes.split(',');
+  let foto = m.foto || '';
+  const ver = el('img', { alt: 'Foto', style: 'width:84px;height:84px;border-radius:50%;flex:none;object-fit:cover' }), quitarF = el('button', { type: 'button', class: 'x', on: () => { foto = ''; pintarF(); } }, 'Quitar'), txt = el('span');
+  const pintarF = () => { ver.hidden = quitarF.hidden = !foto; if (foto) ver.src = foto; txt.textContent = foto ? 'Cambiar foto' : 'Subir foto'; };
+  const cajaFoto = el('div', { style: 'display:flex;align-items:center;gap:14px;margin-bottom:16px' }, ver, el('label', { class: 'btn dos', style: 'cursor:pointer' }, txt, el('input', { type: 'file', accept: 'image/*', style: 'position:absolute;width:1px;height:1px;opacity:0', onchange: ev => {
+    const f = ev.target.files[0], i = new Image(); if (!f) return;
+    i.onload = () => { const l = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 240; c.getContext('2d').drawImage(i, (i.naturalWidth - l) / 2, (i.naturalHeight - l) / 3, l, l, 0, 0, 240, 240); let q = .85; do { foto = c.toDataURL('image/jpeg', q); q -= .15; } while (foto.length > 44000 && q > .2); URL.revokeObjectURL(i.src); pintarF(); };
+    i.onerror = () => aviso('No se pudo abrir esa foto. Prueba con JPG o PNG.');
+    i.src = URL.createObjectURL(f); ev.target.value = '';
+  } })), quitarF);
+  pintarF();
+  hoja(m.id ? m.nombre : 'Nueva manicurista', [cajaFoto, campo('Nombre (igual que en la app interna)', { name: 'nombre', value: m.nombre }), interruptor('Miraflores', '', 's_miraflores', s.includes('miraflores')), interruptor('Surco', '', 's_surco', s.includes('surco')), selec('Qué hace', 'hace', [['', 'Uñas y demás. Cabello solo si Mari la elige'], ['cabello', 'Solo cabello y maquillaje (primera opción)'], ['todo', 'Todo: cabello como segunda opción'], ['apoyo', 'Uñas primero; cabello si las otras no pueden']], m.hace || ''), interruptor('Activa', 'Recibe reservas de la web', 'activa', si(m.activa)), el('h2', { style: 'font-size:16px;margin:16px 0 4px' }, 'Días y horas'), semana(m, 'd_', true)],
+    f => { const sedes = Object.keys(SEDES).filter(x => f.elements['s_' + x].checked).join(','); if (!sedes && v(f, 'activa') === 'SI') throw new Error('Elige al menos una sede.'); return item('Manicuristas', Object.assign({ id: m.id, foto, nombre: v(f, 'nombre'), activa: v(f, 'activa'), hace: v(f, 'hace'), sedes }, leerSemana(f, 'd_'))); }, quitar('Manicuristas', m.id));
+}
+
+// ============ SERVICIOS ============
+const esNivel = s => /^dise[nñ]/i.test(s.categoria || '');
+/** '' = se hace en ambas sedes; si no, la única sede donde se hace */
+const soloSede = s => { const l = Object.keys(SEDES).filter(x => (s.sedes || '').includes(x)); return l.length === 1 ? l[0] : ''; };
+/** Si los precios de cabello no están como los pasó el salón, ofrece ponerlos al día mostrando antes qué cambia */
+function listaCabello() {
+  const caja = el('div');
+  adm('cabello', { ver: true }).then(r => { if (tab !== 'servicios' || !r.cambios.length) return; const b = el('button', { class: 'btn', on: () => con(b, () => adm('cabello').then(recargar), 'Cabello al día').then(ok => { if (ok === true) pintar(); }) }, 'Aplicar');
+    caja.append(el('div', { class: 'carta', style: 'margin-bottom:18px' }, el('b', {}, 'Poner al día los precios de cabello'), el('ul', { style: 'margin:8px 0 14px;padding-left:20px' }, r.cambios.map(x => el('li', {}, x))), b)); }).catch(() => {});
+  return caja;
+}
+let verSedes = false;
+/** Todos los servicios con un botón por sede: se marcan y se guardan juntos */
+function vistaSedes() {
+  const cambios = {}, serv = D.servicios.filter(s => !esNivel(s)).sort((a, b) => (Number(a.orden) || 999) - (Number(b.orden) || 999)), ks = Object.keys(SEDES);
+  const b = el('button', { class: 'btn', style: 'width:100%', disabled: true, on: async () => { if (await con(b, () => adm('sedes', { cambios }).then(recargar), 'Sedes guardadas') === true) { verSedes = false; pintar(); } } }, 'Sin cambios');
+  const cats = [...new Set(serv.map(s => s.categoria || 'Otros'))], pintores = [];
+  const estado = {}; serv.forEach(s => { const u = soloSede(s); estado[s.id] = u ? [u] : ks.slice(); });
+  const anotar = s => { const v = estado[s.id].length === ks.length ? '' : estado[s.id][0], antes = soloSede(s); if (v === antes) delete cambios[s.id]; else cambios[s.id] = v; const n = Object.keys(cambios).length; b.disabled = !n; b.textContent = n ? 'Guardar ' + n + (n === 1 ? ' cambio' : ' cambios') : 'Sin cambios'; };
+  const tocar = (s, k) => { const l = estado[s.id]; if (l.includes(k) && l.length === 1) { aviso('Tiene que quedar al menos una sede. Para quitarlo de la web, ocúltalo.'); return; } estado[s.id] = l.includes(k) ? l.filter(x => x !== k) : ks.filter(x => x === k || l.includes(x)); anotar(s); };
+  const boton = (k, on, leer) => { const x = el('button', { class: 'chip', type: 'button', style: 'min-height:44px;padding:6px 11px', on: () => { on(); pintores.forEach(p => p()); } }, SEDES[k]); pintores.push(() => { const si = leer(); x.className = 'chip ' + (si ? 'ok' : ''); x.style.opacity = si ? '1' : '.55'; x.setAttribute('aria-pressed', String(si)); }); return x; };
+  const r = [el('button', { class: 'x', on: () => { verSedes = false; pintar(); } }, '‹ Servicios'), el('h1', {}, 'Dónde se hace cada servicio'), el('p', { class: 'sub' }, 'Verde = se hace en esa sede. Toca para quitar o poner.'),
+    cats.map(c => { const l = serv.filter(s => (s.categoria || 'Otros') === c); return [
+      el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 8px' }, el('h2', { style: 'flex:1 1 110px;margin:0' }, c), el('small', { class: 'sub', style: 'margin:0' }, 'Todos:'), ks.map(k => boton(k, () => { const poner = !l.every(s => estado[s.id].includes(k)); l.forEach(s => { if (estado[s.id].includes(k) !== poner && (poner || estado[s.id].length > 1)) tocar(s, k); }); }, () => l.every(s => estado[s.id].includes(k))))),
+      lista(l.map(s => el('div', { class: 'fila', style: 'cursor:default' }, el('div', {}, el('b', {}, s.nombre), el('small', {}, (s.precio ? 'S/ ' + s.precio : 'sin precio') + (si(s.visible) ? '' : ' · oculto'))), ks.map(k => boton(k, () => tocar(s, k), () => estado[s.id].includes(k))))), '')]; }),
+    el('div', { style: 'position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));padding:12px 0;background:linear-gradient(#0000,var(--fondo,#F3F1F2) 30%)' }, b)];
+  pintores.forEach(p => p());
+  return r;
+}
+VISTAS.servicios = () => verSedes ? vistaSedes() : [el('h1', {}, 'Servicios'), el('p', { class: 'sub' }, 'Solo los visibles aparecen en la web.'),
+  el('button', { class: 'btn dos', style: 'width:100%;margin-bottom:12px', on: () => { verSedes = true; pintar(); } }, 'Elegir en qué sede se hace cada uno'), listaCabello(),
+  D.servicios.some(esNivel)
+    ? [el('h2', {}, 'Niveles de diseño'), el('p', { class: 'sub' }, 'Suman tiempo y precio a los servicios de uñas.'), lista(D.servicios.filter(esNivel).sort((a, b) => (Number(a.orden) || 999) - (Number(b.orden) || 999)).map(s => el('button', { class: 'fila', on: () => fServ(s) }, el('div', {}, el('b', {}, s.nombre), el('small', {}, '+' + s.duracion + ' min · ' + (s.precio ? '+S/ ' + s.precio : 'precio por confirmar'))), el('span', { class: 'chip ' + (si(s.visible) ? 'ok' : '') }, si(s.visible) ? 'Visible' : 'Oculto'))), ''), el('h2', {}, 'Todos los servicios')]
+    : null,
+  lista(D.servicios.filter(s => !esNivel(s)).sort((a, b) => (Number(a.orden) || 999) - (Number(b.orden) || 999)).map(s => el('button', { class: 'fila', on: () => fServ(s) }, el('div', {}, el('b', {}, s.nombre), el('small', {}, s.duracion + ' min · ' + (s.precio ? 'S/ ' + s.precio : 'sin precio') + (s.categoria ? ' · ' + s.categoria : ''))), si(s.solo_nuevas) && el('span', { class: 'chip r' }, 'Nuevas'), /^antig/i.test(s.solo_nuevas || '') && el('span', { class: 'chip r' }, 'Antiguas'), soloSede(s) && el('span', { class: 'chip r' }, 'Solo ' + SEDES[soloSede(s)]), el('span', { class: 'chip ' + (si(s.visible) ? 'ok' : '') }, si(s.visible) ? 'Visible' : 'Oculto'))), 'Agrega tu primer servicio.'),
+  el('button', { class: 'btn', on: () => fServ({ visible: 'SI', duracion: 60 }) }, 'Agregar servicio')];
+
+function fServ(s) {
+  hoja(s.id ? s.nombre : 'Nuevo servicio', [campo('Nombre', { name: 'nombre', value: s.nombre || '' }), campo('Descripción o qué incluye', { name: 'descripcion', value: s.descripcion || '' }),
+    el('div', { class: 'dos-col' }, campo('Duración (min)', { name: 'duracion', type: 'number', min: 5, step: 5, inputMode: 'numeric', value: s.duracion || '' }), campo('Precio o precio desde (S/)', { name: 'precio', type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: s.precio || '' }), campo('Categoría', { name: 'categoria', value: s.categoria || '' }), campo('Orden en la lista', { name: 'orden', type: 'number', inputMode: 'numeric', value: s.orden || '' })),
+    campo('Adelanto (S/). Vacío = el monto general', { name: 'adelanto', type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: s.adelanto || '' }), interruptor('Solo clientas nuevas', 'Packs de primera visita', 'solo_nuevas', si(s.solo_nuevas)), !esNivel(s) && selec('Preguntar por el diseño', 'lleva_diseno', [['', 'Automático (servicios de uñas)'], ['SI', 'Sí'], ['NO', 'No']], s.lleva_diseno || ''), !esNivel(s) && selec('Tipo de precio', 'precio_desde', [['', 'Automático (cabello y maquillaje: desde)'], ['NO', 'Fijo: se agenda directo'], ['SI', 'Desde: Mari pone precio y tiempo antes de agendar']], s.precio_desde || ''), !esNivel(s) && selec('Dónde se hace', 'sedes', [['', 'En ambas sedes'], ...Object.entries(SEDES).map(([k, t]) => [k, 'Solo en ' + t])], soloSede(s)), interruptor('Visible en la web', '', 'visible', si(s.visible))],
+    f => { const o = { id: s.id }; if (f.elements.sedes) o.sedes = v(f, 'sedes'); if (f.elements.precio_desde) o.precio_desde = v(f, 'precio_desde'); const esAnt = /^antig/i.test(s.solo_nuevas || ''); ['nombre', 'descripcion', 'duracion', 'precio', 'categoria', 'orden', 'adelanto', 'solo_nuevas', 'visible'].forEach(k => { o[k] = v(f, k); }); if (esAnt && o.solo_nuevas === 'NO') o.solo_nuevas = 'ANTIGUAS'; if (f.elements.lleva_diseno) o.lleva_diseno = v(f, 'lleva_diseno'); return item('Servicios', o); }, quitar('Servicios', s.id));
+}
+
+// ============ HORARIOS ============
+function formulario(hijos, guardar) { const b = el('button', { class: 'btn', style: 'width:100%' }, 'Guardar cambios'); return el('form', { noValidate: true, onsubmit: async ev => { ev.preventDefault(); if (await con(b, () => guardar(ev.target)) === true) aviso('Guardado'); } }, hijos, b); }
+const cfgForm = (f, ks) => { const valores = {}; ks.forEach(k => { valores[k] = v(f, k); }); return adm('config', { valores }); };
+VISTAS.horarios = () => {
+  const c = D.config, ks = ['intervalo', 'anticipacion_h', 'dias_max', 'dias_max_cabello', 'lista_espera', 'domingo_van'];
+  return [el('h1', {}, 'Horario de las sedes'), el('p', { class: 'sub' }, 'Desde qué hora se atiende y a qué hora debe terminar la última cita de cada sede.'), formulario([
+    Object.keys(SEDES).map(s => el('div', { class: 'carta' }, el('b', {}, SEDES[s]), semana(D.horarios.find(h => h.sede === s) || {}, s + '_'))),
+    el('div', { class: 'carta' }, campo('Intervalo entre turnos (min)', { name: 'intervalo', type: 'number', min: 5, step: 5, value: c.intervalo }), campo('Anticipación mínima (horas)', { name: 'anticipacion_h', type: 'number', min: 0, step: 'any', value: c.anticipacion_h }), campo('Días hacia adelante (máximo 59)', { name: 'dias_max', type: 'number', min: 1, max: 59, value: c.dias_max }), campo('Días hacia adelante para cabello', { name: 'dias_max_cabello', type: 'number', min: 1, max: 59, value: c.dias_max_cabello })),
+    el('div', { class: 'carta' }, campo('Manicuristas los domingos en Miraflores (sin contar cabello)', { name: 'domingo_van', type: 'number', min: 0, max: 12, value: c.domingo_van })),
+    el('div', { class: 'carta' }, interruptor('Lista de espera', 'Si un día está lleno, la clienta pide que le avisen. Al liberarse, Mora le escribe y a ti te llega un aviso', 'lista_espera', si(c.lista_espera)))],
+    f => adm('horarios', { horarios: Object.keys(SEDES).map(s => Object.assign({ sede: s }, leerSemana(f, s + '_'))) }).then(() => cfgForm(f, ks)).then(recargar))];
+};
+
+// ============ BLOQUEOS ============
+const nomMan = id => (D.manicuristas.find(m => m.id === id) || {}).nombre || 'Todas';
+const corta = f => f ? f.split('-').reverse().slice(0, 2).join('/') : '';
+VISTAS.bloqueos = () => {
+  const hoy = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
+  const esp = (D.turnos || []).filter(t => t.abre).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+  return [el('h1', {}, 'Días especiales y refrigerios'), el('h2', {}, 'Con otro horario'), el('p', { class: 'sub' }, 'Un día con otro horario, como el 24 o el 31. La última cita termina a la hora de cierre.'),
+    lista(esp.map(t => el('button', { class: 'fila', on: () => fEsp(t) }, el('div', {}, el('b', {}, corta(t.fecha) + (t.motivo ? ' · ' + t.motivo : '')), el('small', {}, SEDES[t.sede] + ' · ' + h12(t.abre) + ' a ' + h12(t.cierra))))), 'No hay días especiales.'), el('button', { class: 'btn dos', on: () => fEsp({ abre: '10:00', cierra: '17:00' }) }, 'Agregar día especial'),
+    ...refrigerios(hoy),
+    el('h2', { style: 'margin-top:28px' }, 'Cerrados o bloqueados'), el('p', { class: 'sub' }, 'Feriados, permisos y vacaciones.'),
+    lista(D.bloqueos.filter(b => !esRefri(b) && (!b.hasta || b.hasta >= hoy)).map(b => el('button', { class: 'fila', on: () => fBloq(b) }, el('div', {}, el('b', {}, b.motivo || 'Bloqueo'), el('small', {}, (b.hasta === b.desde ? corta(b.desde) : 'Del ' + corta(b.desde) + (b.hasta ? ' al ' + corta(b.hasta) : ' en adelante')) + ' · ' + (b.hora_ini ? b.hora_ini + ' a ' + b.hora_fin : 'todo el día') + (b.dias ? ' · ' + b.dias.split(',').map(d => SEMT[d]).join(', ') : '')), el('small', {}, (b.sede ? SEDES[b.sede] : 'Ambas sedes') + ' · ' + nomMan(b.manicurista))))), 'No hay bloqueos.'),
+    el('button', { class: 'btn', on: () => fBloq({ desde: hoy, hasta: hoy }) }, 'Agregar bloqueo')];
+};
+// ============ REFRIGERIOS ============
+// Cada una sale a su hora: la web deja de ofrecer solo a esa persona, las demás siguen atendiendo
+const esRefri = b => /^refrigerio$/i.test(b.motivo || '') && !!b.manicurista && !!b.hora_ini && !b.hasta, HREF = ['12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00'], masHora = t => String(Number(t.slice(0, 2)) + 1).padStart(2, '0') + t.slice(2);
+function refrigerios(hoy) {
+  const act = D.manicuristas.filter(m => si(m.activa)), grupos = Object.keys(SEDES).map(s => [s, act.filter(m => String(m.sedes).split(',')[0].trim() === s)]).filter(g => g[1].length), de = id => D.bloqueos.find(b => esRefri(b) && b.manicurista === id), cajas = {}, est = el('p', { class: 'sub', role: 'status' });
+  const contar = () => { est.textContent = grupos.map(([s, l]) => { const n = {}; l.forEach(m => { const x = cajas[m.id].value; if (x) HREF.forEach(h => { if (h >= x && h < masHora(x)) n[h] = (n[h] || 0) + 1; }); }); const mal = Object.keys(n).find(h => l.length > 1 && n[h] >= l.length); return mal ? 'Ojo: a las ' + h12(mal) + ' no queda nadie atendiendo en ' + SEDES[s] + '.' : ''; }).filter(Boolean).join(' '); };
+  const fila = m => { const b = de(m.id); cajas[m.id] = el('select', { 'aria-label': 'Refrigerio de ' + m.nombre, style: 'width:auto;min-width:178px;min-height:44px;margin:0;padding:0 12px;border:1px solid #E6DADC;border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:16px', onchange: contar }, [['', 'Sin refrigerio'], ...HREF.map(h => [h, h12(h) + ' a ' + h12(masHora(h))])].map(([v0, x]) => el('option', { value: v0, selected: v0 === (b ? b.hora_ini : '') }, x))); return el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0' }, el('b', {}, m.nombre), cajas[m.id]); };
+  const hijos = grupos.map(([s, l]) => el('div', { class: 'carta' }, el('b', { style: 'display:block;margin-bottom:6px' }, SEDES[s]), l.map(fila)));
+  const repartir = () => { grupos.forEach(([, l]) => l.forEach((m, i) => { cajas[m.id].value = ['13:00', '14:00', '15:00'][i % 3]; })); contar(); aviso('Revisa las horas y toca Guardar'); };
+  const guardar = el('button', { class: 'btn', on: async () => { guardar.disabled = true; guardar.textContent = 'Guardando…'; try { const horas = {}; grupos.forEach(([, l]) => l.forEach(m => { horas[m.id] = cajas[m.id].value; })); await adm('refrigerios', { horas }); await recargar(); aviso('Refrigerios guardados'); } catch (e) { aviso(e.message); } guardar.disabled = false; guardar.textContent = 'Guardar refrigerios'; } }, 'Guardar refrigerios');
+  return [el('h2', { style: 'margin-top:28px' }, 'Refrigerios'), el('p', { class: 'sub' }, 'Una hora para cada una, por turnos. La web no ofrece a esa persona en su refrigerio y las demás siguen atendiendo.'), ...hijos, est, el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px' }, el('button', { class: 'btn dos', on: repartir }, 'Repartir por turnos'), guardar)];
+}
+function fEsp(t) {
+  hoja(t.id ? 'Día especial' : 'Nuevo día especial', [campo('Fecha', { name: 'fecha', type: 'date', value: t.fecha || '', disabled: !!t.id }), !t.id && selec('Sede', 'sede', [['', 'Ambas sedes'], ...Object.entries(SEDES)], ''), el('div', { class: 'dos-col' }, campo('Abre', { name: 'abre', type: 'time', value: t.abre }), campo('Cierra', { name: 'cierra', type: 'time', value: t.cierra })), campo('Motivo', { name: 'motivo', value: t.motivo || '', placeholder: 'Fin de año' })],
+    async f => { const s = t.id ? t.sede : v(f, 'sede'); if (!v(f, 'abre') || !v(f, 'cierra')) throw new Error('Pon a qué hora abre y cierra.'); for (const k of s ? [s] : Object.keys(SEDES)) await adm('turno', { fecha: t.fecha || v(f, 'fecha'), sede: k, abre: v(f, 'abre'), cierra: v(f, 'cierra'), motivo: v(f, 'motivo') }); await recargar(); },
+    t.id ? () => adm('turno', { fecha: t.fecha, sede: t.sede, abre: '', cierra: '' }).then(recargar) : null);
+}
+function fBloq(b) {
+  const ds = (b.dias || '').split(',');
+  hoja(b.id ? 'Editar bloqueo' : 'Nuevo bloqueo', [campo('Motivo', { name: 'motivo', value: b.motivo || '', placeholder: 'Almuerzo, feriado, vacaciones…' }), selec('Sede', 'sede', [['', 'Ambas sedes'], ...Object.entries(SEDES)], b.sede || ''), selec('Manicurista', 'manicurista', [['', 'Todas'], ...D.manicuristas.map(m => [m.id, m.nombre])], b.manicurista || ''),
+    el('div', { class: 'dos-col' }, campo('Desde', { name: 'desde', type: 'date', value: b.desde || '' }), campo('Hasta (vacío = siempre)', { name: 'hasta', type: 'date', value: b.hasta || '' }), campo('Hora inicio', { name: 'hora_ini', type: 'time', value: b.hora_ini || '' }), campo('Hora fin', { name: 'hora_fin', type: 'time', value: b.hora_fin || '' })),
+    el('p', { class: 'sub' }, 'Sin horas = todo el día.'), el('label', { class: 'c', style: 'margin:0' }, 'Solo estos días de la semana (ninguno = todos)'), el('div', { class: 'dias-chk' }, SEM.map(d => el('label', {}, el('input', { type: 'checkbox', name: 'w_' + d, checked: ds.includes(d) }), el('span', {}, SEMT[d]))))],
+    f => { const o = { id: b.id, dias: SEM.filter(d => f.elements['w_' + d].checked).join(',') }; ['motivo', 'sede', 'manicurista', 'desde', 'hasta', 'hora_ini', 'hora_fin'].forEach(k => { o[k] = v(f, k); }); return item('Bloqueos', o); }, quitar('Bloqueos', b.id));
+}
+
+// ============ ADELANTO ============
+VISTAS.adelanto = () => {
+  const c = D.config, ks = ['adelanto_activo', 'adelanto_modo', 'adelanto_monto', 'pago_titular', 'yape_numero', 'pago2_titular', 'pago2_numero', 'aviso_puntual', 'aviso_puntual_hasta', 'leer_capturas', 'auto_confirmar', 'retener_min', 'captura_min', 'bloquear_pendientes', 'push_pendientes'];
+  return [el('h1', {}, 'Adelanto'), !D.llaves.gemini && !si(c.leer_capturas) && el('div', { class: 'motivo' }, 'Cualquier imagen confirma la cita. Revisa las capturas en Reservas.'), formulario([
+    el('div', { class: 'carta' }, interruptor('Pedir adelanto', 'La cita se confirma al validar el pago', 'adelanto_activo', si(c.adelanto_activo)), selec('Monto', 'adelanto_modo', [['fijo', 'Fijo para todos los servicios'], ['servicio', 'Según cada servicio']], c.adelanto_modo), campo('Monto fijo o por defecto (S/)', { name: 'adelanto_monto', type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: c.adelanto_monto })),
+    el('div', { class: 'carta' }, el('b', { style: 'display:block;margin-bottom:12px' }, 'Cuenta principal'), campo('Número de Plin / Yape', { name: 'yape_numero', inputMode: 'tel', value: c.yape_numero || c.plin_numero }), campo('Titular (como sale al yapear)', { name: 'pago_titular', value: c.pago_titular })),
+    el('div', { class: 'carta' }, el('b', { style: 'display:block' }, 'Segunda cuenta'), el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'Opcional. Si la llenas, la clienta podrá elegir a cuál pagar. Déjala vacía para mostrar una sola.'), campo('Número de Plin / Yape', { name: 'pago2_numero', inputMode: 'tel', value: c.pago2_numero || '' }), campo('Titular', { name: 'pago2_titular', value: c.pago2_titular || '' })),
+    el('div', { class: 'carta' }, el('b', { style: 'display:block' }, 'Aviso de puntualidad'), el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'La clienta lo ve al pagar su adelanto y al confirmarse su cita. Vacío = no se muestra.'), campo('Texto', { name: 'aviso_puntual', value: c.aviso_puntual || '', maxLength: 160 }), campo('Hasta (vacío = siempre)', { name: 'aviso_puntual_hasta', type: 'date', value: String(c.aviso_puntual_hasta || '').slice(0, 10) })),
+    el('div', { class: 'carta' }, interruptor('Mora lee la captura', 'Solo te la manda a revisar si algo no cuadra: monto, cuenta, fecha o una captura repetida', 'leer_capturas', si(c.leer_capturas)), interruptor('Confirmar automáticamente', 'Si se apaga, tú apruebas cada captura', 'auto_confirmar', si(c.auto_confirmar)), interruptor('Mostrar pendientes en el calendario', 'Con ⏳, para que nadie tome ese horario', 'bloquear_pendientes', si(c.bloquear_pendientes)), interruptor('Avisar al personal si hay algo por revisar', '', 'push_pendientes', si(c.push_pendientes)), el('div', { class: 'dos-col', style: 'margin-top:10px' }, campo('Guardar el horario (min)', { name: 'retener_min', type: 'number', min: 3, value: c.retener_min }), campo('Tolerancia de la captura (min)', { name: 'captura_min', type: 'number', min: 0, value: c.captura_min })))],
+    f => cfgForm(f, ks).then(recargar))];
+};
+
+// ============ CLIENTAS ============
+VISTAS.clientas = () => {
+  const caja = el('div'), q = el('input', { type: 'search', placeholder: 'Nombre, celular o Instagram', 'aria-label': 'Buscar clienta' }); let t, n = 0;
+  const buscar = () => { const y = ++n; caja.replaceChildren(el('div', { class: 'vacio' }, 'Buscando…')); adm('clientas', { q: q.value }).then(r => { if (y !== n) return; caja.replaceChildren(el('p', { class: 'sub' }, r.total + ' clientas' + (r.total > r.clientas.length ? ', se muestran ' + r.clientas.length : '')), lista(r.clientas.map(c => el('div', { class: 'fila' }, el('div', {}, el('b', {}, c.nombre || '@' + c.ig), el('small', {}, [c.telefono, c.ig && '@' + c.ig].filter(Boolean).join(' · ')), el('small', {}, c.visitas + (c.visitas === '1' ? ' visita' : ' visitas') + (c.ultima ? (c.ultima > new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10) ? ' · próxima cita ' : ' · última cita ') + c.ultima.split('-').reverse().join('/') : ''))), si(c.nueva) && el('span', { class: 'chip r' }, 'Nueva'), pack(c))), 'No hay clientas con ese dato.')); }).catch(e => { if (y === n) caja.replaceChildren(el('div', { class: 'vacio' }, e.message)); }); };
+  const pack = c => { const b = el('button', { class: 'chip ' + (si(c.packs) ? 'ok' : ''), style: 'min-height:36px', 'aria-pressed': String(si(c.packs)), on: async () => { const x = !si(c.packs); b.disabled = true; try { await adm('packs', { telefono: c.telefono, ig: c.ig, valor: x }); c.packs = x ? 'SI' : 'NO'; b.className = 'chip ' + (x ? 'ok' : ''); b.textContent = x ? 'Ve packs' : 'Sin packs'; } catch (e) { aviso(e.message); } b.disabled = false; } }, si(c.packs) ? 'Ve packs' : 'Sin packs'); return b; };
+  q.oninput = () => { clearTimeout(t); t = setTimeout(buscar, 400); }; buscar();
+  const s = el('button', { class: 'btn dos', on: () => con(s, async () => { const r = await adm('sincronizar'); aviso(r.total + ' clientas actualizadas'); buscar(); }) }, 'Actualizar desde el calendario');
+  return [el('h1', {}, 'Clientas'), el('p', { class: 'sub' }, 'Se actualiza sola cada madrugada con las citas que tienen Instagram o celular. "Ve packs" le permite reservar un pack de primera visita aunque ya esté registrada.'), el('div', { class: 'c' }, q), el('div', { style: 'margin:12px 0' }, s), caja];
+};
+
+// ============ SALÓN ============
+VISTAS.salon = () => {
+  const c = D.config, ks = ['whatsapp', 'instagram', 'dir_miraflores', 'ref_miraflores', 'dir_surco', 'ref_surco', 'nuevas_ven_todo', 'interna_cupos', 'interna_invalidar', 'url_admin', 'correo_resumen', 'recordar_desde', 'recordar_hasta', 'seguimiento', 'seguir_horas', 'seguir_desde', 'seguir_hasta'];
+  const url = c.url_admin || WEB + 'admin.html', hojaI = el('input', { placeholder: 'https://docs.google.com/spreadsheets/…', type: 'url' }), res = el('div');
+  const bi = el('button', { class: 'btn dos', on: () => con(bi, async () => { const r = await adm('importar', { hoja: hojaI.value }); await recargar(); aviso('Importado: ' + r.manicuristas + ' manicuristas y ' + r.servicios + ' servicios'); }) }, 'Importar');
+  const bp = el('button', { class: 'btn dos', on: () => con(bp, async () => { const r = await adm('probar'); res.replaceChildren(lista(r.pruebas.map(p => el('div', { class: 'fila' }, el('div', {}, el('b', {}, p.nombre), el('small', {}, p.detalle)), el('span', { class: 'chip ' + (p.ok ? 'ok' : 'mal') }, p.ok ? 'Bien' : 'Falla'))), '')); }) }, 'Probar conexiones');
+  const res2 = el('div'), bs = el('button', { type: 'button', class: 'btn dos', on: () => con(bs, async () => { const r = await adm('semanal'); res2.replaceChildren(...r.detalle.map(x => el('p', { class: 'sub', style: 'margin:10px 0 0' }, x))); }) }, 'Hacer copia y enviar resumen ahora');
+  return [el('h1', {}, 'Salón'), formulario([
+    el('div', { class: 'carta' }, el('b', { style: 'display:block;margin-bottom:12px' }, 'Avisos a Mari y resumen'), el('div', { class: 'dos-col' }, campo('Recordarle desde', { name: 'recordar_desde', type: 'time', value: c.recordar_desde }), campo('Hasta', { name: 'recordar_hasta', type: 'time', value: c.recordar_hasta })), campo('Correos para el resumen de los lunes (separa con coma)', { name: 'correo_resumen', type: 'text', inputMode: 'email', autocapitalize: 'none', value: c.correo_resumen })),
+    el('div', { class: 'carta' }, el('b', {}, 'Seguimiento a clientas'), interruptor('Recordarle si no terminó de agendar', 'Uno a las horas que elijas y otro a la mañana siguiente. Si eligió hora y no pagó, uno a los 10 minutos y otro 5 después', 'seguimiento', si(c.seguimiento)), campo('Horas antes del primer recordatorio', { name: 'seguir_horas', type: 'number', min: 1, max: 12, step: 1, inputMode: 'numeric', value: c.seguir_horas }), el('div', { class: 'dos-col' }, campo('Escribirle desde', { name: 'seguir_desde', type: 'time', value: c.seguir_desde }), campo('Hasta', { name: 'seguir_hasta', type: 'time', value: c.seguir_hasta }))),
+    el('div', { class: 'carta' }, el('div', { class: 'dos-col' }, campo('WhatsApp', { name: 'whatsapp', inputMode: 'tel', value: c.whatsapp }), campo('Instagram', { name: 'instagram', value: c.instagram, autocapitalize: 'none' })), campo('Dirección Miraflores', { name: 'dir_miraflores', value: c.dir_miraflores }), campo('Referencia Miraflores', { name: 'ref_miraflores', value: c.ref_miraflores || '', placeholder: 'Al costado de…' }), campo('Dirección Surco', { name: 'dir_surco', value: c.dir_surco }), campo('Referencia Surco', { name: 'ref_surco', value: c.ref_surco || '', placeholder: 'Arriba de…' }), interruptor('Las clientas nuevas ven todos los servicios', 'Si se apaga, solo ven los packs', 'nuevas_ven_todo', si(c.nuevas_ven_todo))),
+    el('div', { class: 'carta' }, el('b', {}, 'App interna'), interruptor('Respetar "Manicuristas por día"', D.llaves.interna ? 'Usa el cupo que ajustas en ⚙️' : 'Primero pon INTERNA_TOKEN en las Propiedades del script', 'interna_cupos', si(c.interna_cupos)), interruptor('Refrescar su caché al instante', 'Requiere agregar la acción "invalidar"', 'interna_invalidar', si(c.interna_invalidar)), el('div', { style: 'height:8px' }), campo('Dirección de este admin (para los avisos)', { name: 'url_admin', type: 'url', value: url }))],
+    f => cfgForm(f, ks).then(recargar)),
+    el('h2', {}, 'Copia de seguridad y resumen'), el('p', { class: 'sub' }, 'Se hacen solos cada lunes. La copia queda en tu Drive, carpeta "Essence · Respaldos".'), bs, res2,
+    el('h2', {}, 'Conexiones'), el('p', { class: 'sub' }, 'Envía un aviso de prueba a todo el personal.'), bp, el('div', { style: 'height:12px' }), res,
+    el('h2', {}, 'Traer datos de la app interna'), el('p', { class: 'sub' }, 'Pega el enlace de su Google Sheet. Llegan inactivos y ocultos: completa sede, horario, duración y precio.'), el('div', { class: 'c' }, hojaI), el('div', { style: 'height:10px' }), bi,
+  ];
+};
+
+// ============ ALERTAS EN LA COMPUTADORA ============
+// Con esta página abierta (aunque esté en otra pestaña o minimizada) suena y sale la notificación de macOS
+const AL_TIPOS = { reserva: ['Reservas nuevas', 'Citas que entran por la web y cambios'], aprobar: ['Por aprobar', 'Diseños, cabello y pagos'], responder: ['Mora necesita que respondas', 'Lo que Mora no pudo contestar'], mensaje: ['Todos los mensajes de Instagram', 'Suena cada vez que escribe una clienta, aunque Mora le conteste'], grande: ['Ver en toda la pantalla', 'Lo importante sale en grande por 12 segundos'] };
+const AL = { ok: 'Notification' in window && matchMedia('(pointer:fine)').matches && !/iPhone|iPad|Android/.test(navigator.userAgent), cfg: Object.assign({ on: false, vol: 0.8, reserva: true, aprobar: true, responder: true, mensaje: false, grande: true }, (() => { try { return JSON.parse(localStorage.getItem('essence_alertas') || '{}'); } catch (e) { return {}; } })()), visto: (() => { try { return JSON.parse(localStorage.getItem('essence_alertas_visto') || '[]'); } catch (e) { return []; } })(), ctx: null, reloj: null, ultimos: [], sinVer: 0, cli: {}, carteles: [], quita: null, mal: 0, desde: 0, fallan: [], pidiendo: false, titulo: document.title };
+if ((AL.cfg.v || 1) < 2) { AL.cfg.v = 2; AL.cfg.mensaje = false; }          // antes sonaba con cada mensaje: ahora solo si se enciende a mano
+const alGuarda = () => { try { localStorage.setItem('essence_alertas', JSON.stringify(AL.cfg)); localStorage.setItem('essence_alertas_visto', JSON.stringify(AL.visto.slice(-300))); } catch (e) {} };
+const alTipo = a => /por aprobar|por revisar|falta aprobar|sigue esperando|qued[oó] de anoche|abono|captura|elegir qui[eé]n/i.test(a.titulo) ? 'aprobar' : /reserva web|agreg[oó] algo|se liber[oó]|cancel|cambi[oó]/i.test(a.titulo) ? 'reserva' : 'responder';
+function alSuena(tipo) {
+  try {
+    AL.ctx = AL.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (AL.ctx.state !== 'running') { AL.ctx.resume(); }
+    const N = { reserva: [[659, 0], [880, .16], [1319, .32]], aprobar: [[880, 0], [1175, .18], [880, .5], [1175, .68]], responder: [[988, 0], [740, .2], [988, .4]], mensaje: [[1047, 0], [1319, .1]] }[tipo] || [[880, 0]], t0 = AL.ctx.currentTime + .03;
+    N.forEach(([f, d]) => { const o = AL.ctx.createOscillator(), g = AL.ctx.createGain(), v = AL.cfg.vol * (tipo === 'mensaje' ? .35 : .7); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(v, t0 + d + .012); g.gain.exponentialRampToValueAtTime(.001, t0 + d + (tipo === 'mensaje' ? .28 : .55)); o.connect(g).connect(AL.ctx.destination); o.start(t0 + d); o.stop(t0 + d + .6); });
+  } catch (e) {}
+}
+function alNotifica(x) {
+  try {
+    const n = new Notification(x.titulo, { body: x.texto, tag: x.id, icon: 'icon-192.png', requireInteraction: x.tipo === 'aprobar' || x.tipo === 'responder', silent: !!AL.ctx && AL.ctx.state === 'running' });
+    n.onclick = () => { window.focus(); abreUrl(x.url); n.close(); };
+  } catch (e) {}
+}
+/** Recordatorios que se repiten solos: suenan, pero no tapan la pantalla */
+const alRepite = x => /sigue esperando|qued[oó] de anoche|confirmar cita a mano/i.test(x.titulo);
+/** Una clienta que escribe seguido avisa una sola vez cada 15 minutos, salvo que pase algo distinto y urgente */
+const alSobra = x => {
+  const ig = (x.texto.match(/@([\w.]+)/) || [])[1]; if (!ig || x.tipo === 'reserva' || alRepite(x)) return false;
+  const a = AL.cli[ig]; if (a && x.t - a.t < 15 * 6e4 && (a.titulo === x.titulo || !/reclamo|cancel|tarde|captura|abono|pago|adelanto|no pudo/i.test(x.titulo))) return true;
+  AL.cli[ig] = { t: x.t, titulo: x.titulo }; return false;
+};
+/** El cartel gigante, para leerlo de lejos */
+function alCartel(l, abre) {
+  const x = l[0], solo = l.length === 1, fondo = { reserva: '#14583b', aprobar: '#9c1f5c', responder: '#8a3a00' }[x.tipo] || '#333';
+  return el('div', { style: 'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;padding:5vh 6vw;background:' + fondo + ';color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:center;gap:5vh;overflow:hidden;cursor:pointer', on: () => abre(x) },
+    l.slice(0, 3).map(y => el('div', {}, el('div', { style: 'font-weight:800;line-height:1.1;overflow-wrap:anywhere;font-size:' + (solo ? 'min(7vw,14vh)' : 'min(4.6vw,8vh)') }, y.titulo), el('div', { style: 'line-height:1.25;margin-top:1.6vh;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:' + (solo ? 4 : 2) + ';font-size:' + (solo ? 'min(4.6vw,9vh)' : 'min(3vw,5.4vh)') }, y.texto))),
+    el('div', { style: 'font-size:min(2vw,3.6vh);opacity:.85' }, (l.length > 3 ? 'y ' + (l.length - 3) + ' más · ' : '') + HORA_AL(x.t) + ' · Toca para abrir'));
+}
+/** Si el Admin está al frente, el cartel sale ahí mismo; si no, abre una ventana del tamaño de la pantalla que se cierra sola */
+function alGrande(l, ventana) {
+  AL.carteles = AL.carteles.filter(x => Date.now() < x.hasta); l = l.map(x => Object.assign({}, x, { hasta: Date.now() + 12e3 })).concat(AL.carteles); AL.carteles = l;
+  if (AL.quita) AL.quita();
+  const abre = x => { AL.carteles = []; if (AL.quita) AL.quita(); abreUrl(x.url); };
+  let w = null;
+  if (ventana || document.hidden || !document.hasFocus()) {
+    try { w = window.open('', '_blank', 'popup=yes,left=' + (screen.availLeft || 0) + ',top=' + (screen.availTop || 0) + ',width=' + screen.availWidth + ',height=' + screen.availHeight); } catch (e) {}
+    const va = !!w && !w.closed; if (AL.cfg.ventana !== va) { AL.cfg.ventana = va; alGuarda(); alPinta(); }
+    if (va) {
+      w.document.title = l[0].titulo; w.document.body.style.margin = 0; w.document.body.append(alCartel(l, abre)); w.focus();
+      w.addEventListener('keydown', e => { if (e.key === 'Escape') w.close(); });
+      const t = w.setTimeout(() => w.close(), 12e3), seguro = setTimeout(() => w.close(), 15e3); AL.quita = () => { AL.quita = null; clearTimeout(seguro); if (!w.closed) w.close(); };
+      return true;
+    }
+  }
+  const c = alCartel(l, abre); c.setAttribute('popover', 'manual'); document.body.append(c); try { c.showPopover(); } catch (e) { c.style.zIndex = 99999; }
+  const t = setTimeout(() => AL.quita && AL.quita(), 12e3), esc = e => { if (e.key === 'Escape') { e.preventDefault(); AL.quita && AL.quita(); } }; addEventListener('keydown', esc, true);
+  AL.quita = () => { AL.quita = null; clearTimeout(t); removeEventListener('keydown', esc, true); c.remove(); };
+  return false;
+}
+/** La prueba espera 6 segundos a propósito: así se comprueba que el navegador deja abrir la ventana sin que nadie toque nada */
+function alPruebaGrande() {
+  aviso('La prueba sale en 6 segundos. Cambia a otra ventana para verla como será.');
+  setTimeout(() => { alSuena('reserva'); alGrande([{ t: Date.now(), tipo: 'reserva', titulo: '🌐 Prueba de alerta', texto: 'Así se verá una reserva nueva, algo por aprobar o una clienta que espera tu respuesta.' }], true); }, 6000);
+}
+function alLlega(l) {
+  if (!l.length) return;
+  const callados = l.filter(alSobra); if (callados.length) { AL.ultimos = callados.concat(AL.ultimos); l = l.filter(x => !callados.includes(x)); if (!l.length) { AL.ultimos = AL.ultimos.sort((a, b) => b.t - a.t).slice(0, 8); return; } }
+  const orden = ['aprobar', 'responder', 'reserva', 'mensaje'], tipo = orden.find(t => l.some(x => x.tipo === t));
+  AL.ultimos = l.concat(AL.ultimos).sort((a, b) => b.t - a.t); AL.ultimos = AL.ultimos.filter(x => x.tipo !== 'mensaje').slice(0, 5).concat(AL.ultimos.filter(x => x.tipo === 'mensaje').slice(0, 3)).sort((a, b) => b.t - a.t);          // los mensajes no tapan lo que hay que hacer
+  const ms = l.filter(x => x.tipo === 'mensaje'); l.filter(x => x.tipo !== 'mensaje').forEach(alNotifica);
+  if (ms.length > 3) alNotifica({ id: 'varios' + Date.now(), titulo: '💬 ' + ms.length + ' mensajes nuevos', texto: ms.slice(0, 5).map(x => x.quien).join(', '), url: 'https://www.instagram.com/direct/inbox/', tipo: 'mensaje' }); else ms.forEach(alNotifica);
+  alSuena(tipo); const gr = l.filter(x => x.tipo !== 'mensaje' && !alRepite(x)).sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo)); if (AL.cfg.grande && gr.length) alGrande(gr);
+  if (document.hidden || !document.hasFocus()) { AL.sinVer += l.length; document.title = '(' + AL.sinVer + ') ' + AL.titulo; }
+  aviso(l.length > 1 ? l.length + ' alertas nuevas' : l[0].titulo);
+  if (l.some(x => x.tipo !== 'mensaje') && !$('hoja').open) recargar().then(() => { if (ruta() === 'inicio' && !$('hoja').open) pintar(); else marcar(); }).catch(() => {});
+  alPinta();
+}
+async function alMira() {
+  if (!AL.cfg.on || !sesion || AL.pidiendo || !AL.lider) return;
+  AL.pidiendo = true;
+  try {
+    const r = await adm('pulso'); AL.mal = 0; AL.fallan = r.fallan || [];
+    const corte = AL.desde || r.ahora - 5 * 6e4, l = []; AL.desde = AL.desde || corte;          // al abrir la página solo cuenta lo de los últimos 5 minutos
+    (r.avisos || []).forEach(a => { const tipo = alTipo(a); if (a.t < corte || AL.visto.includes(a.id)) return; AL.visto.push(a.id); if (AL.cfg[tipo]) l.push({ id: a.id, t: a.t, tipo, titulo: a.titulo, texto: a.texto, url: a.url }); });
+    (r.mensajes || []).forEach(m => { const id = m.sid + '_' + m.t; if (m.t < corte || AL.visto.includes(id)) return; AL.visto.push(id); if (AL.cfg.mensaje) l.push({ id, t: m.t, tipo: 'mensaje', quien: m.nombre || '@' + m.ig, titulo: '💬 ' + (m.nombre || 'Mensaje nuevo') + (m.ig ? ' (@' + m.ig + ')' : ''), texto: m.texto || 'Mandó una foto o un audio', url: m.ig ? 'https://ig.me/m/' + m.ig : 'https://www.instagram.com/direct/inbox/' }); });
+    alGuarda(); alLlega(l);
+  } catch (e) {
+    AL.mal++;
+    if (e.codigo === 'SESION') { alNotifica({ id: 'sesion', titulo: 'Vuelve a entrar al Admin', texto: 'Pon tu PIN para seguir recibiendo las alertas.', tipo: 'aprobar' }); alSuena('responder'); }
+  } finally { AL.pidiendo = false; alPinta(); }
+}
+/** El reloj va aparte: el navegador frena los de las pestañas que no se ven */
+function alReloj() {
+  if (AL.reloj) return;
+  // Con dos Admin abiertos suena uno solo; si se cierra ese, sigue el otro
+  if (navigator.locks) navigator.locks.request('essence-alertas', () => { AL.lider = true; return new Promise(() => {}); }).catch(() => { AL.lider = true; }); else AL.lider = true;
+  const cada = () => { const h = new Date().getHours(); return h >= 8 && h < 22 ? 25 : 60; }; let n = 0;
+  const tic = () => { n += 5; if (n >= cada()) { n = 0; alMira(); } };
+  try { AL.reloj = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'], { type: 'text/javascript' }))); AL.reloj.onmessage = tic; } catch (e) { AL.reloj = setInterval(tic, 5000); }
+  addEventListener('focus', () => { AL.sinVer = 0; document.title = AL.titulo; }); addEventListener('online', alMira);
+  addEventListener('pointerdown', () => { if (AL.ctx && AL.ctx.state !== 'running') AL.ctx.resume().then(alPinta).catch(() => {}); });
+  try { AL.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  alMira();
+}
+async function alActiva() {
+  AL.ctx = AL.ctx || new (window.AudioContext || window.webkitAudioContext)(); AL.ctx.resume();
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { aviso('Permite las notificaciones de este sitio en el candado de la barra de direcciones'); return alPinta(); }
+  AL.cfg.on = true; alGuarda(); alReloj(); alPrueba(); alPinta(); if (AL.cfg.grande) alPruebaGrande();
+}
+function alPrueba() { alSuena('reserva'); alNotifica({ id: 'prueba' + Date.now(), titulo: '🔔 Alertas encendidas', texto: 'Así te avisará el Admin mientras esta página esté abierta.', tipo: 'reserva' }); }
+const alCaja = el('div'), HORA_AL = t => new Date(t).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' });
+function alPinta() {
+  if (!AL.ok) return;
+  const c = AL.cfg, perm = Notification.permission, mudo = c.on && AL.ctx && AL.ctx.state !== 'running';
+  if (!c.on || perm !== 'granted') return alCaja.replaceChildren(el('div', { class: 'carta', style: 'display:flex;align-items:center;gap:14px;flex-wrap:wrap' }, el('div', { style: 'flex:1;min-width:220px' }, el('b', {}, '🔔 Alertas en esta computadora'), el('p', { class: 'sub', style: 'margin:4px 0 0' }, perm === 'denied' ? 'Este sitio tiene las notificaciones bloqueadas. Toca el ícono a la izquierda de la dirección, permite Notificaciones y recarga la página.' : 'Suena y sale una notificación cuando entra una reserva, algo por aprobar o un mensaje.')), perm !== 'denied' && el('button', { class: 'btn', on: alActiva }, 'Activar alertas')));
+  const abierto = alCaja.querySelector('details') && alCaja.querySelector('details').open, vol = el('input', { type: 'range', min: 0.1, max: 1, step: 0.1, value: c.vol, 'aria-label': 'Volumen', style: 'width:100%;accent-color:var(--rosa)', onchange: ev => { c.vol = Number(ev.target.value); alGuarda(); alSuena('reserva'); } });
+  alCaja.replaceChildren(el('div', { class: 'carta' },
+    mudo && el('button', { class: 'btn', style: 'width:100%;margin-bottom:12px', on: () => AL.ctx.resume().then(() => { alSuena('mensaje'); alPinta(); }) }, 'Toca para encender el sonido'),
+    c.grande && !c.ventana && el('div', { style: 'margin-bottom:12px' }, el('p', { style: 'margin:0 0 10px' }, c.ventana === false ? 'El navegador bloqueó la alerta grande. A la derecha de la dirección toca el ícono de la ventana bloqueada, elige «Permitir siempre» y luego «Listo».' : 'Falta un paso para que las alertas salgan en toda la pantalla.'), el('button', { class: 'btn', on: alPruebaGrande }, c.ventana === false ? 'Ya lo permití, probar otra vez' : 'Activar pantalla completa')),
+    el('details', { open: abierto }, el('summary', { style: 'cursor:pointer;font-weight:600' }, AL.mal > 3 ? '🔕 Alertas sin conexión, reintentando' : '🔔 Alertas encendidas'),
+      el('div', { style: 'margin-top:12px' }, Object.entries(AL_TIPOS).map(([k, [t, s]]) => el('label', { class: 'sw' }, el('span', {}, t, el('small', {}, s)), el('input', { type: 'checkbox', checked: c[k], onchange: ev => { c[k] = ev.target.checked; alGuarda(); alPinta(); } }))),
+        el('label', { class: 'c', style: 'margin-top:12px' }, 'Volumen', vol), AL.fallan.length ? el('p', { class: 'sub' }, 'Por ahora no llegan: ' + AL.fallan.join(' y ')) : null,
+        el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, el('button', { class: 'btn dos', on: () => { alPrueba(); if (c.grande) alPruebaGrande(); } }, 'Probar'), el('button', { class: 'btn dos', on: () => { c.on = false; alGuarda(); alPinta(); } }, 'Apagar'))) ),
+    AL.ultimos.length ? el('div', { style: 'margin-top:10px' }, AL.ultimos.map(x => el('a', { href: x.url || '#', target: '_blank', rel: 'noopener', style: 'display:block;padding:9px 0;border-top:1px solid var(--linea);text-decoration:none;color:inherit' }, el('b', { style: 'font-weight:600' }, x.titulo), el('span', { style: 'float:right;color:var(--suave);font-size:14px' }, HORA_AL(x.t)), el('small', { style: 'display:block;color:var(--suave);font-size:14px;overflow-wrap:anywhere' }, x.texto)))) : null));
+}
+
+// ============ RESERVAS COMO APP DEL CELULAR ============
+/* Vive en la misma dirección que Booking para que sus avisos la abran como app y no como una web encima.
+   dir: esta copia es la de la app · sola: abierta desde un ícono del iPhone · mia: ese ícono es el de Reservas (si no, estamos dentro de Booking) */
+const CASA = 'https://agenciammedia-debug.github.io/booking-app/', IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
+const AP = { dir: location.pathname.indexOf('/booking-app/reservas/') === 0, sola: IPHONE && navigator.standalone === true, mia: false, os: null };
+if (AP.dir && AP.sola && /[?&]app=1/.test(location.search)) { guardado('essence_app', 'reservas'); history.replaceState(null, '', location.pathname + location.hash); }
+AP.mia = AP.dir && AP.sola && guardado('essence_app') === 'reservas';
+const enBooking = AP.dir && AP.sola && !AP.mia, WEB = AP.dir ? 'https://essence-studio.github.io/reservas/' : new URL('./', location.href).href;
+/** El mismo OneSignal de Booking. En el iPhone cada ícono tiene su propia suscripción */
+function avisosDe() {
+  return AP.os = AP.os || new Promise((ok, mal) => {
+    (window.OneSignalDeferred = window.OneSignalDeferred || []).push(async O => { try { await O.init({ appId: 'ecd032a3-173d-410c-b6ee-be8d7bfee804', serviceWorkerPath: '/booking-app/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/booking-app/' } }); ok(O); } catch (e) { mal(e); } });
+    document.head.append(el('script', { src: 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', onerror: () => { AP.os = null; mal(new Error('No hay conexión. Intenta otra vez.')); } }));
+  });
+}
+/** "reservas" en este celular: aquí solo llegan los avisos de aprobar. Los demás siguen en Booking */
+async function apuntarse() { const O = await avisosDe(); if (!O.User.PushSubscription.optedIn) await O.User.PushSubscription.optIn(); O.User.addTag('reservas', 'si'); return O; }
+const ultAviso = { u: '', t: 0 };
+function irAviso(u) {
+  const a = deEnlace(u), k = a ? a.id : u; if (!/^https:/.test(u || '') || (ultAviso.u === k && Date.now() - ultAviso.t < 8000)) return;
+  ultAviso.u = k; ultAviso.t = Date.now();
+  if (a) location.hash = 'aprobar=' + encodeURIComponent(a.id) + '.' + encodeURIComponent(a.k);
+  else if (u.indexOf(CASA + 'reservas/') === 0) { if (u.includes('#')) location.hash = u.split('#')[1]; }
+  else location.href = u;
+}
+/** A veces el iPhone abre la app en su inicio y pierde a dónde iba el aviso: queda anotado y se retoma */
+async function leerAviso() { try { const c = await caches.open('aviso'), r = await c.match('/booking-app/__aviso'); if (!r) return; const j = await r.json(); if (await c.delete('/booking-app/__aviso') && Date.now() - j.t < 30000) irAviso(j.u); } catch (e) {} }
+const buscarAviso = () => [0, 400, 1200, 3000].forEach(ms => setTimeout(leerAviso, ms));
+const apCaja = el('div');
+function apPinta() {
+  const carta = (t, s, ...b) => apCaja.replaceChildren(el('div', { class: 'carta', style: 'text-align:left' }, el('b', {}, t), el('p', { class: 'sub', style: 'margin:4px 0 ' + (b.length ? '12px' : '0') }, s), b));
+  apCaja.replaceChildren(); if (!IPHONE) return;
+  const dire = CASA + 'reservas/', boton = (t, fn, c) => { const b = el('button', { type: 'button', class: 'btn' + (c || ''), style: 'width:100%' }, t); b.onclick = () => fn(b); return b; };
+  if (!AP.dir) return AP.sola ? carta('📲 Reservas cambió de dirección', 'Con la app nueva los avisos abren aquí mismo, sin ventanas encima. Copia el enlace, pégalo en Safari y sigue los pasos. Después borra este ícono.', boton('Copiar enlace', () => copiar(dire))) : carta('📲 Pon Reservas en tu inicio', 'Desde la dirección nueva se instala como app y recibe sus avisos.', el('a', { class: 'btn', href: dire }, 'Abrir la dirección nueva'));
+  if (!AP.sola) return carta('📲 Instala Reservas', 'En Safari toca Compartir, luego «Agregar a inicio» y «Agregar». Ábrela desde su ícono y activa los avisos.');
+  if (enBooking) return guardado('essence_solo_reservas') ? carta('Estás en Booking', 'En este celular lo que hay que aprobar llega solo a la app Reservas.', boton('Que llegue también a Booking', b => con(b, async () => { (await avisosDe()).User.removeTag('sin_aprobar'); guardado('essence_solo_reservas', null); apPinta(); }), ' dos'))
+    : carta('Estás en Booking', '¿Ya instalaste Reservas en este celular y activaste sus avisos? Tócalo para que lo que hay que aprobar llegue solo ahí y no dos veces.', boton('Sí, avísame solo en Reservas', b => con(b, async () => { (await avisosDe()).User.addTag('sin_aprobar', 'si'); guardado('essence_solo_reservas', '1'); apPinta(); }), ' dos'));
+  if (!('Notification' in window)) return carta('🔕 Este iPhone no recibe avisos', 'Actualízalo en Ajustes, General, Actualización de software.');
+  if (Notification.permission === 'granted') return;
+  if (Notification.permission === 'denied') return carta('🔕 Los avisos están apagados', 'Enciéndelos en Ajustes, Notificaciones, Reservas.');
+  carta('🔔 Activa los avisos de Reservas', 'Lo que hay que aprobar llega aquí y abre directo esta app. Los chats y las citas siguen llegando a Booking.', boton('Activar avisos', b => con(b, async () => { if (await Notification.requestPermission() !== 'granted') { apPinta(); throw new Error('No diste permiso para los avisos'); } await apuntarse(); apPinta(); }, 'Avisos activados')));
+}
+if (AP.dir && AP.sola) {
+  buscarAviso(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { buscarAviso(); apPinta(); } });
+  if (AP.mia) avisosDe().then(O => { O.Notifications.addEventListener('click', e => irAviso((e.result && e.result.url) || (e.notification && e.notification.launchURL) || '')); if (Notification.permission === 'granted') return apuntarse(); }).catch(() => {});
+}
+/** En el iPhone, Instagram y WhatsApp saltan a su app solo si el enlace es de la misma ventana */
+const abreFuera = u => { if (AP.sola) location.href = u; else window.open(u, '_blank'); };
+document.addEventListener('click', e => { const x = AP.sola && e.target.closest && e.target.closest('a[target=_blank]'); if (x && /^https:\/\/(ig\.me|wa\.me|(www\.)?instagram\.com)\//.test(x.href)) x.removeAttribute('target'); }, true);
+
+// ============ INICIO ============
+if (AL.ok && AL.cfg.on && Notification.permission === 'granted') alReloj();
+alPinta(); apPinta();
+desdeAviso();
+if (!/^https?:/.test(window.API_URL || '')) $('app').replaceChildren(el('div', { class: 'pin' }, el('h1', {}, 'Falta conectar la app'), el('p', {}, 'Pega la URL del Apps Script en config.js.')));
+else if (sesion) { $('app').replaceChildren(el('div', { class: 'pin' }, 'Cargando…')); recargar().then(pintar).catch(e => { if (e.codigo !== 'SESION') entrar(e.message); }); }
+else entrar();
+</script>
+</body>
+</html>

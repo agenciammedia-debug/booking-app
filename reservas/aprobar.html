@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FDF8F8">
+<title>Aprobar · Essence</title>
+<style>
+  :root { --rosa:#B4586B; --hondo:#8F3F51; --velo:#F8E6E8; --linea:#EFE3E4; --suave:#6E6A6C; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:#FDF8F8; color:#1D1D1F; font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .marco { max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:calc(14px + env(safe-area-inset-top)) 16px 0; }
+  h1 { font-size:24px; letter-spacing:-.4px; line-height:1.2; margin:0; } .sub { color:var(--suave); font-size:15px; margin:2px 0 12px; }
+  button,a { font:inherit; } button { border:0; cursor:pointer; background:none; color:inherit; } button:disabled { opacity:.5; }
+  .fotos { display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; } .fotos a { flex:0 0 100%; scroll-snap-align:center; } .fotos img { display:block; width:100%; height:42vh; height:42dvh; object-fit:contain; border-radius:18px; background:#EFE8E9; }
+  .mora { margin:12px 0 10px; font-size:15px; color:var(--suave); }
+  .tipos { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tipos button { min-height:58px; border-radius:16px; background:#fff; border:2px solid var(--linea); font-weight:600; } .tipos button[aria-pressed=true] { background:var(--rosa); border-color:var(--rosa); color:#fff; }
+  .ajustes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 14px; } .aj { background:#fff; border:1.5px solid var(--linea); border-radius:16px; padding:8px; text-align:center; } .aj span { display:block; font-size:14px; color:var(--suave); }
+  .aj div { display:flex; align-items:center; justify-content:space-between; } .aj b { font-size:18px; font-variant-numeric:tabular-nums; } .aj div { gap:2px; } .aj input { width:100%; min-width:0; border:0; background:none; font:inherit; font-size:20px; font-weight:700; text-align:center; padding:8px 0; color:inherit; border-bottom:2px solid var(--linea); border-radius:0; } .aj input:focus { outline:0; border-color:var(--rosa); }   .pelo img { height:28vh !important; height:28dvh !important; } .dijo { background:#fff; border:1.5px solid var(--linea); border-radius:16px; padding:12px 14px; margin:12px 0; } .dijo small { display:block; color:var(--suave); font-size:14px; } .rot { font-weight:600; margin:14px 0 8px; } .pers { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; } .pers small { width:86px; color:var(--suave); font-size:15px; } .per { min-height:44px; padding:8px 18px; border-radius:99px; background:#fff; border:2px solid var(--linea); font-weight:600; } .per[aria-pressed=true] { background:var(--rosa); border-color:var(--rosa); color:#fff; } .per.otra { color:var(--rosa); border-style:dashed; }
+  .aj button { flex:none; width:44px; height:44px; border-radius:50%; background:var(--velo); color:var(--hondo); font-size:24px; line-height:1; }
+  .pie { position:sticky; bottom:0; margin:auto -16px 0; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--linea); display:grid; gap:4px; }
+  .btn { display:flex; align-items:center; justify-content:center; min-height:56px; border-radius:99px; background:var(--rosa); color:#fff; font-size:18px; font-weight:600; text-decoration:none; text-align:center; padding:10px 18px; } .btn.dos { background:var(--velo); color:var(--hondo); } .link { min-height:44px; color:var(--rosa); font-size:16px; }
+  .err { color:#B3261E; font-size:15px; margin:0; text-align:center; } .err:empty { display:none; }
+  .fin { flex:1; display:grid; place-content:center; justify-items:center; text-align:center; gap:10px; padding-bottom:24px; } .fin p { margin:0 0 10px; color:var(--suave); max-width:320px; } .fin .btn { width:100%; min-width:280px; } .ok { width:84px; height:84px; border-radius:50%; background:var(--velo); color:var(--rosa); display:grid; place-items:center; font-size:42px; }
+  .gira { width:34px; height:34px; border-radius:50%; border:4px solid var(--rosa); border-right-color:transparent; animation:g .8s linear infinite; } @keyframes g { to { transform:rotate(1turn); } }
+  @media (max-width:350px) { .ajustes { grid-template-columns:1fr; } }
+  .per small { display:block; width:auto !important; font-size:12px !important; color:inherit !important; opacity:.75; line-height:1.1; } .per.sinh { opacity:.6; }
+.cabe{margin:10px 0 4px;display:grid;gap:6px;font-size:15px}.cabe small{color:var(--gris,#6b6b70);font-size:13px}.cabe b{display:inline-block;min-width:64px;font-weight:600}.cabe .no{color:#b3261e}
+</style>
+</head>
+<body>
+<div class="marco" id="m"><div class="fin"><div class="gira"></div></div></div>
+<script>
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbyPkh1G7l-fwfjZZGdNzKoGObPXNMrIz69HaQOQqUN15JKl8xWSDk39AOzEamLg_rNK/exec';
+const q = new URLSearchParams(location.search), llave = { id: q.get('id') || '', k: q.get('k') || '' }, m = document.getElementById('m');
+// Esta página vive dentro del Admin. Si alguien la abre suelta, se pasa al Admin con esa aprobación abierta
+if (window.top === window) location.replace((/\/booking-app\//.test(location.pathname) ? './' : 'admin.html') + '#aprobar=' + encodeURIComponent(llave.id) + '.' + encodeURIComponent(llave.k));
+const alPadre = x => window.top.postMessage(Object.assign({ essence: 'aprobar' }, x), location.origin);
+/** Instagram se abre en su app. En el iPhone solo salta con un toque real sobre un enlace de la misma ventana; con ventana nueva sale una web encima */
+const IPH = window.top.navigator.standalone === true, VA = IPH ? '_top' : '_blank';
+function irChat(ig) { const u = chat(ig), w = IPH ? null : window.open(u, '_blank'); if (!w) window.top.location.href = u; }
+const copia = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => {});
+const copiaYva = (ig, t) => el('a', { class: 'btn', href: chat(ig), target: VA, rel: 'noopener', on: ev => { const c = copia(t); if (!IPH) { ev.preventDefault(); c.then(() => irChat(ig)); } } }, 'Copiar mensaje y abrir chat');
+function el(t, p, ...h) { const n = document.createElement(t); Object.entries(p || {}).forEach(([k, v]) => { if (v == null || v === false) return; if (k === 'on') n.addEventListener('click', v); else if (k === 'class') n.className = v; else if (k in n) n[k] = v; else n.setAttribute(k, v); }); n.append(...h.flat().filter(x => x != null && x !== false)); return n; }
+async function api(action, o) {
+  for (let i = 0; ; i++) {
+    let j;
+    try { j = await (await fetch(window.API_PRUEBA || API, { method: 'POST', body: JSON.stringify(Object.assign({ action }, llave, o)) })).json(); }
+    catch (e) { if (i < 2) { await new Promise(r => setTimeout(r, 1200)); continue; } throw new Error('No hay conexión. Intenta otra vez.'); }
+    if (j.ok) return j;
+    throw Object.assign(new Error(j.error || 'No se pudo.'), { codigo: j.codigo });
+  }
+}
+const dura = t => !t ? 'Nada' : t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + t % 60 : '');
+const chat = ig => 'https://ig.me/m/' + encodeURIComponent(ig);
+function mini(src) { return new Promise(ok => { const i = new Image(); i.onload = () => { const k = Math.min(1, 420 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); let f = .8, x; do { x = c.toDataURL('image/jpeg', f); f -= .12; } while (x.length > 46000 && f > .15); ok(x.length > 46000 ? '' : x); }; i.onerror = () => ok(''); i.src = src; }); }
+let SIGUE = null;
+const alAdmin = () => alPadre({ cerrar: true });
+/** La otra cosa que falta de la misma clienta se abre aquí mismo */
+const aqui = u => 'aprobar.html' + String(u).slice(String(u).indexOf('?'));
+function fin(sello, tit, txt, ...bs) { if (SIGUE) { const x = el('a', { class: 'btn', href: aqui(SIGUE.url) }, 'Falta aprobar ' + SIGUE.que); bs.unshift(x); } m.replaceChildren(el('div', { class: 'fin' }, el('div', { class: 'ok' }, sello), el('h1', {}, tit), el('p', {}, txt), ...bs, el('button', { class: 'link', on: alAdmin }, 'Volver al Admin')));
+  alPadre({ hecho: true });
+  if (sello === '✓' && tit !== 'Queda contigo' && !SIGUE) { const t = setTimeout(() => alPadre({ cerrar: true, solo: true }), 2500); addEventListener('pointerdown', () => clearTimeout(t), { once: true }); }          // aprobado y enviado: vuelve solo, salvo que toque algo
+}
+
+function pintar(d) {
+  let nivel = d.niveles.some(n => n.id === d.nivel) ? d.nivel : '', t = d.minutos, p = d.precio;
+  const quien = d.nombre || '@' + d.ig, tipos = d.niveles.map(n => el('button', { on: () => { nivel = n.id; t = n.minutos; p = n.precio; ver(); } }, n.nombre));
+  if (nivel && t === null) { const n = d.niveles.find(x => x.id === nivel); t = n.minutos; p = n.precio; }
+  const bt = el('b'), bp = el('b'), err = el('p', { class: 'err', role: 'alert' }), ya = d.estado !== 'POR_REVISAR';
+  const paso = (tit, b, menos, mas) => el('div', { class: 'aj' }, el('span', {}, tit), el('div', {}, el('button', { 'aria-label': 'Menos ' + tit.toLowerCase(), on: menos }, '−'), b, el('button', { 'aria-label': 'Más ' + tit.toLowerCase(), on: mas }, '+')));
+  const aj = el('div', { class: 'ajustes' }, paso('Tiempo extra', bt, () => { t = Math.max(0, t - 15); ver(); }, () => { t = Math.min(240, t + 15); ver(); }), paso('Precio extra', bp, () => { p = Math.max(0, p - 5); ver(); }, () => { p = Math.min(500, p + 5); ver(); }));
+  const texto = d.cita ? 'Aprobar y ajustar su cita' : ya ? 'Corregir y enviar otra vez' : 'Aprobar y enviar enlace', b = el('button', { class: 'btn', on: () => aprobar() }, texto);
+  const ver = () => { tipos.forEach((x, i) => x.setAttribute('aria-pressed', String(d.niveles[i].id === nivel))); aj.style.display = nivel && nivel !== 'basico' ? '' : 'none'; bt.textContent = dura(t); bp.textContent = 'S/ ' + (p || 0); b.disabled = !nivel; };
+  async function aprobar(forzar) {
+    b.disabled = true; b.textContent = d.cita ? 'Ajustando…' : 'Enviando…'; err.textContent = '';
+    try {
+      const r = await api('disenoAprobar', { nivel, minutos: t, precio: p, forzar, mini: await mini(d.fotos[0]) }), yaSabe = r.avisada ? ' Mora ya se lo avisó.' : '';
+      const abrir = x => el('a', { class: 'btn dos', href: chat(d.ig), target: VA, rel: 'noopener' }, x);
+      if (r.cita) return fin('✓', 'Cita ajustada', r.cita.antes === r.cita.ahora ? 'Ya tenía el tiempo correcto: ' + dura(r.cita.ahora) + '.' : 'Pasó de ' + dura(r.cita.antes) + ' a ' + dura(r.cita.ahora) + '.' + yaSabe, abrir('Abrir su chat'));
+      if (r.enviado) return fin('✓', '¡Listo!', 'Mora ya le envió a ' + quien + ' su enlace para agendar.', abrir('Ver su chat'));
+      const c = copiaYva(d.ig, r.mensaje);
+      fin('!', 'Aprobado, falta enviarlo', 'Instagram no dejó que Mora escribiera, pasa cuando ella escribió hace más de 24 horas. Pégale tú el mensaje.', c);
+    } catch (e) {
+      b.disabled = false; b.textContent = texto; err.textContent = e.message;
+      if (e.codigo === 'CHOCA') { b.textContent = 'Alargar igual'; const f = ev => { ev.stopImmediatePropagation(); b.removeEventListener('click', f, true); aprobar(true); }; b.addEventListener('click', f, true); }
+    }
+  }
+  m.replaceChildren(el('h1', {}, '¿Qué diseño es?'), el('p', { class: 'sub' }, [quien + (d.nombre && d.ig ? ' (@' + d.ig + ')' : ''), d.cita].filter(Boolean).join(' · ')),
+    el('div', { class: 'fotos' }, d.fotos.map((f, i) => el('a', {}, el('img', { src: f, alt: 'Diseño que quiere ' + quien + (i ? ' (' + (i + 1) + ')' : '') })))),
+    el('p', { class: 'mora' }, (d.fotos.length > 1 ? 'Mandó ' + d.fotos.length + ' fotos, desliza para verlas. ' : '') + (ya ? 'Ya se resolvió. Si está mal, corrígelo aquí.' : d.mora ? 'Mora cree que es ' + d.mora + '. Si está bien, solo aprueba.' : 'Elige el tipo de diseño.')),
+    el('div', { class: 'tipos' }, tipos), aj,
+    el('div', { class: 'pie' }, err, b, el('button', { class: 'link', on: async ev => { ev.currentTarget.disabled = true; try { await api('disenoAprobar', { nivel: 'otro' }); if (SIGUE || IPH) return fin('✓', 'Queda contigo', 'Escríbele tú por su chat.', el('a', { class: 'btn dos', href: chat(d.ig), target: VA, rel: 'noopener' }, 'Abrir su chat')); irChat(d.ig); alPadre({ hecho: true, cerrar: true }); } catch (e) { err.textContent = e.message; } } }, 'Mejor le escribo yo')));
+  ver();
+}
+/** Cabello y maquillaje: Mari elige servicio, precio final y tiempo total */
+function pintarCabello(d) {
+  let quien_ = d.asignadas.filter(x => d.equipo.some(q => q.id === x && !q.sin_horario)); if (!quien_.length) quien_ = d.equipo.filter(q => q.hace === 'cabello' && !q.sin_horario).slice(0, 1).map(q => q.id);
+  let sel = d.elegidos.filter(id => d.servicios.some(s => s.id === id)), t = d.minutos, p = d.precio, tocado = t !== null;
+  const quien = d.nombre || '@' + d.ig, ya = d.estado === 'REVISADO', err = el('p', { class: 'err', role: 'alert' }), bt = el('b'), suma = k => d.servicios.filter(s => sel.includes(s.id)).reduce((x, s) => x + s[k], 0);
+  const ip = el('input', { type: 'number', inputMode: 'decimal', min: 1, step: 'any', 'aria-label': 'Precio final en soles' }); ip.addEventListener('input', () => { p = Number(ip.value) || 0; tocado = true; ver(true); }); ip.addEventListener('focus', () => ip.select());
+  const base = () => { if (!tocado) { t = suma('minutos') || 60; p = suma('precio'); } };
+  const tipos = d.servicios.map(s => el('button', { on: () => { sel = sel.includes(s.id) ? sel.filter(x => x !== s.id) : sel.concat(s.id); base(); ver(); } }, s.nombre));
+  const aj = (tit, medio, menos, mas) => el('div', { class: 'aj' }, el('span', {}, tit), el('div', {}, el('button', { 'aria-label': 'Menos ' + tit.toLowerCase(), on: menos }, '−'), medio, el('button', { 'aria-label': 'Más ' + tit.toLowerCase(), on: mas }, '+')));
+  const mueve = f => () => { tocado = true; f(); ver(); };
+  const texto = d.cita ? 'Aprobar y ajustar su cita' : ya ? 'Corregir y enviar otra vez' : 'Aprobar y enviar enlace';
+  let forzar = false;
+  const b = el('button', { class: 'btn', on: async () => {
+    b.disabled = true; b.textContent = d.cita ? 'Ajustando…' : 'Enviando…'; err.textContent = '';
+    try {
+      const r = await api('disenoAprobar', { servicios: sel, minutos: t, precio: p, asignadas: quien_, forzar }), abrir = x => el('a', { class: 'btn dos', href: chat(d.ig), target: VA, rel: 'noopener' }, x);
+      if (r.cita) return fin('✓', 'Cita ajustada', (r.cita.antes === r.cita.ahora ? 'El tiempo queda igual: ' + dura(r.cita.ahora) + '.' : 'Pasó de ' + dura(r.cita.antes) + ' a ' + dura(r.cita.ahora) + '.') + (r.avisada ? ' Mora ya le avisó el cambio.' : ''), abrir('Abrir su chat'));
+      if (r.enviado) return fin('✓', '¡Listo!', 'Mora ya le envió a ' + quien + ' su precio y su enlace para agendar.', abrir('Ver su chat'));
+      fin('!', 'Aprobado, falta enviarlo', 'Instagram no dejó que Mora escribiera, pasa cuando ella escribió hace más de 24 horas. Pégale tú el mensaje.', copiaYva(d.ig, r.mensaje));
+    } catch (e) { b.disabled = false; err.textContent = e.message; forzar = e.codigo === 'CHOCA'; b.textContent = forzar ? 'Alargar igual' : texto; }
+  } }, texto);
+  /** Una persona por sede. Primero las que hacen cabello; el resto detrás de "Otra" */
+  const sedes = [...new Set(d.equipo.map(q => q.sede))], chips = [], equipo = sedes.map(s => { const l = d.equipo.filter(q => q.sede === s), uno = q => { const x = el('button', { class: 'per', on: () => { if (q.sin_horario) { err.textContent = q.nombre + ' no tiene horario en ' + (s === 'surco' ? 'Surco' : 'Miraflores') + '. Ponle días y horas en el Admin, en Manicuristas.'; return; } err.textContent = ''; const esta = quien_.includes(q.id); quien_ = quien_.filter(y => !y.endsWith('@' + s)); if (!esta) quien_.push(q.id); ver(); } }, q.nombre, q.sin_horario && el('small', {}, 'sin horario')); if (q.sin_horario) x.classList.add('sinh'); chips.push([q.id, x]); return x; }, pri = l.filter((q, i) => q.hace || quien_.includes(q.id) || (i === 0 && q.peso)), resto = l.filter(q => !pri.includes(q)), fila = el('div', { class: 'pers' }, el('small', {}, s === 'surco' ? 'Surco' : 'Miraflores'), pri.map(uno)); if (resto.length) { const o = el('button', { class: 'per otra', on: () => { o.remove(); fila.append(...resto.map(uno)); ver(); } }, pri.length ? 'Otra' : 'Elegir'); fila.append(o); } return fila; });
+  // Qué días entran con ese tiempo, antes de aprobar
+  const cabe = el('div', { class: 'cabe', role: 'status' }); let reloj_ = 0, vuelta = 0, visto = '';
+  const verDias = () => { const k = t + '|' + quien_.join(); if (k === visto) return; visto = k; clearTimeout(reloj_); if (!quien_.length || !(t >= 15)) { cabe.replaceChildren(); return; } cabe.replaceChildren(el('small', {}, 'Buscando días libres…')); const n = ++vuelta;
+    reloj_ = setTimeout(() => api('disenoDias', { minutos: t, asignadas: quien_ }).then(r => { if (n !== vuelta) return; cabe.replaceChildren(...r.dias.flatMap(x => { const de = x.nombre + (r.dias.length > 1 ? ' en ' + (x.sede === 'surco' ? 'Surco' : 'Miraflores') : ''); return x.dias.length > 3 ? [el('div', {}, de + ' tiene espacio: ' + x.dias.map(y => y.dia).join(', ') + (x.dias.length > 5 ? ' y más' : ''))] : x.dias.length ? [el('small', {}, de + ' solo tiene ' + dura(t) + ' seguidas estos días'), ...x.dias.map(y => el('div', {}, el('b', {}, y.dia), y.horas.join(', ') + (y.mas ? ' y ' + y.mas + ' más' : '')))] : [el('small', { class: 'no' }, de + ' no tiene ' + dura(t) + ' seguidas en ' + r.hasta + ' días. ' + (x.maximo ? 'Lo más que entra es ' + dura(x.maximo) + '.' : 'No le queda espacio, elige a otra.'))]; })); }).catch(() => { if (n === vuelta) { cabe.replaceChildren(); visto = ''; } }), 600); };
+  const ver = escribe => { verDias(); chips.forEach(([id, x]) => x.setAttribute('aria-pressed', String(quien_.includes(id)))); tipos.forEach((x, i) => x.setAttribute('aria-pressed', String(sel.includes(d.servicios[i].id)))); bt.textContent = dura(t); if (!escribe) ip.value = p || ''; b.disabled = !sel.length || !(p > 0) || !(t >= 15) || !quien_.length; };
+  // Primero lo que pidió; el resto queda detrás de "Otro servicio"
+  const otros = tipos.filter((x, i) => !sel.includes(d.servicios[i].id)), suyos = tipos.filter(x => !otros.includes(x)), mas = el('button', { on: () => { mas.remove(); caja.append(...otros); } }, 'Otro servicio'), caja = el('div', { class: 'tipos' }, suyos.length ? suyos.concat(mas) : otros);
+  m.replaceChildren(...[el('h1', {}, 'Ponle precio y tiempo'), el('p', { class: 'sub' }, [quien + (d.nombre && d.ig ? ' (@' + d.ig + ')' : ''), d.cita].filter(Boolean).join(' · ')),
+    d.fotos.length && el('div', { class: 'fotos pelo' }, d.fotos.map((f, i) => el('a', {}, el('img', { src: f, alt: 'Foto que mandó ' + quien + (i ? ' (' + (i + 1) + ')' : '') })))),
+    d.fotos.length > 1 && el('p', { class: 'mora' }, 'Mandó ' + d.fotos.length + ' fotos, desliza para verlas.'),
+    d.detalle && el('div', { class: 'dijo' }, el('small', {}, 'Te escribió'), d.detalle),
+    el('div', { class: 'ajustes' }, aj('Precio final S/', ip, mueve(() => { p = Math.max(0, p - 10); }), mueve(() => { p += 10; })), aj('Tiempo total', bt, mueve(() => { t = Math.max(15, t - 15); }), mueve(() => { t = Math.min(600, t + 15); }))),
+    d.servicios.some(s => /alisad/i.test(s.nombre) && sel.includes(s.id)) && el('div', { class: 'tipos', style: 'grid-template-columns:repeat(3,1fr);margin-top:10px' }, [240, 270, 300].map(x => el('button', { on: () => { tocado = true; t = x; ver(); } }, x % 60 ? Math.floor(x / 60) + ' h 30' : x / 60 + ' horas'))),
+    el('div', { class: 'rot' }, '¿Quién la atiende?'), ...equipo, cabe, el('div', { class: 'rot' }, 'Servicio'), caja,
+    el('div', { class: 'pie' }, err, b, el('button', { class: 'link', on: async ev => { ev.currentTarget.disabled = true; try { await api('disenoAprobar', { nivel: 'otro' }); if (SIGUE || IPH) return fin('✓', 'Queda contigo', 'Escríbele tú por su chat.', el('a', { class: 'btn dos', href: chat(d.ig), target: VA, rel: 'noopener' }, 'Abrir su chat')); irChat(d.ig); alPadre({ hecho: true, cerrar: true }); } catch (e) { err.textContent = e.message; } } }, 'Mejor le escribo yo'))].filter(Boolean));
+  base(); ver();
+}
+function cargar() { api('disenoVer').then(d => { SIGUE = d.siguiente; (d.tipo === 'cabello' ? pintarCabello : pintar)(d); }).catch(e => { m.replaceChildren(el('div', { class: 'fin' }, el('h1', {}, 'No se pudo abrir'), el('p', {}, e.message), el('button', { class: 'btn', on: () => location.reload() }, 'Reintentar'))); }); }
+cargar();
+</script>
+</body>
+</html>
