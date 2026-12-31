@@ -33,7 +33,7 @@
   <h1>Abono de 10 soles</h1>
   <div class="sub">Revisa que el Plin al 906173357 haya llegado</div>
   <div class="resumen" id="resumen">Cargando…</div>
-  <a id="fotoLink" target="_blank" rel="noopener"><img class="foto" id="foto" alt="Captura de pago" referrerpolicy="no-referrer"></a>
+  <a id="fotoLink"><img class="foto" id="foto" alt="Captura de pago" referrerpolicy="no-referrer"></a>
   <div class="nofoto" id="nofoto">No se guardó la foto de la captura: mírala en el chat.</div>
   <div class="chatbox" id="chatbox"></div>
   <button class="ok" id="bOk" disabled>✅ Aprobar y agendar</button>
@@ -63,7 +63,7 @@
         if (j.img) {
           var f = document.getElementById('foto'); f.src = j.img; f.style.display = 'block';
           f.onerror = function () { f.style.display = 'none'; document.getElementById('nofoto').style.display = 'block'; };
-          document.getElementById('fotoLink').href = j.img;
+          f.onclick = function () { var g = document.createElement('div'), h = document.createElement('img'); g.style.cssText = 'position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch;display:flex'; h.style.cssText = 'margin:auto;width:100%;height:auto'; h.src = j.img; h.referrerPolicy = 'no-referrer'; h.alt = 'Captura de pago'; g.appendChild(h); g.onclick = function () { g.remove(); }; document.body.appendChild(g); };
         } else document.getElementById('nofoto').style.display = 'block';
         if (j.chat) {
           var box = document.getElementById('chatbox'); box.style.display = 'block';
