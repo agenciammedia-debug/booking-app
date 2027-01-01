@@ -668,6 +668,10 @@ function alPinta() {
 /* Vive en la misma dirección que Booking para que sus avisos la abran como app y no como una web encima.
    dir: esta copia es la de la app · sola: abierta desde un ícono del iPhone · mia: ese ícono es el de Reservas (si no, estamos dentro de Booking) */
 const CASA = 'https://agenciammedia-debug.github.io/booking-app/', IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** Copia aunque el iPhone no dé permiso al portapapeles */
+const copiaTexto = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) {} const x = el('textarea', { value: t, readOnly: true, style: 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px' }); document.body.append(x); x.focus(); x.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} x.remove(); return ok; };
+/** Prueba de que Reservas ya está instalada y con avisos en este celular: el código solo se ve ahí y Booking lo pide antes de dejar de avisar */
+const codigoDe = (dias = 0) => { const f = new Date(Date.now() - 18e6 - dias * 864e5), n = f.getUTCFullYear() * 10000 + (f.getUTCMonth() + 1) * 100 + f.getUTCDate(); return String(1000 + n * 7919 % 9000); };
 const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
 const AP = { dir: location.pathname.indexOf('/booking-app/reservas/') === 0, sola: IPHONE && navigator.standalone === true, mia: false, os: null };
 if (AP.dir && AP.sola && /[?&]app=1/.test(location.search)) { guardado('essence_app', 'reservas'); history.replaceState(null, '', location.pathname + location.hash); }
@@ -681,7 +685,7 @@ function avisosDe() {
   });
 }
 /** "reservas" en este celular: aquí solo llegan los avisos de aprobar. Los demás siguen en Booking */
-async function apuntarse() { const O = await avisosDe(); if (!O.User.PushSubscription.optedIn) await O.User.PushSubscription.optIn(); O.User.addTag('reservas', 'si'); return O; }
+async function apuntarse() { const O = await avisosDe(); if (!O.User.PushSubscription.optedIn) await O.User.PushSubscription.optIn(); O.User.addTag('reservas', 'si'); if (O.User.PushSubscription.optedIn) { AP.lista = true; apPinta(); } return O; }
 const ultAviso = { u: '', t: 0 };
 function irAviso(u) {
   const a = deEnlace(u), k = a ? a.id : u; if (!/^https:/.test(u || '') || (ultAviso.u === k && Date.now() - ultAviso.t < 8000)) return;
@@ -698,12 +702,15 @@ function apPinta() {
   const carta = (t, s, ...b) => apCaja.replaceChildren(el('div', { class: 'carta', style: 'text-align:left' }, el('b', {}, t), el('p', { class: 'sub', style: 'margin:4px 0 ' + (b.length ? '12px' : '0') }, s), b));
   apCaja.replaceChildren(); if (!IPHONE) return;
   const dire = CASA + 'reservas/', boton = (t, fn, c) => { const b = el('button', { type: 'button', class: 'btn' + (c || ''), style: 'width:100%' }, t); b.onclick = () => fn(b); return b; };
-  if (!AP.dir) return AP.sola ? carta('📲 Reservas cambió de dirección', 'Con la app nueva los avisos abren aquí mismo, sin ventanas encima. Copia el enlace, pégalo en Safari y sigue los pasos. Después borra este ícono.', boton('Copiar enlace', () => copiar(dire))) : carta('📲 Pon Reservas en tu inicio', 'Desde la dirección nueva se instala como app y recibe sus avisos.', el('a', { class: 'btn', href: dire }, 'Abrir la dirección nueva'));
+  if (!AP.dir) return AP.sola ? carta('📲 Reservas cambió de dirección', 'Con la app nueva los avisos abren aquí mismo, sin ventanas encima. Copia el enlace, pégalo en Safari y sigue los pasos. Después borra este ícono.', el('p', { style: 'margin:0 0 12px;padding:12px;border-radius:12px;background:var(--fondo);font-size:14px;word-break:break-all;-webkit-user-select:all;user-select:all' }, dire), boton('Copiar enlace', async b => { const ok = await copiaTexto(dire); b.textContent = ok ? 'Copiado, pégalo en Safari' : 'Mantén presionado el enlace para copiarlo'; aviso(b.textContent); setTimeout(() => { b.textContent = 'Copiar enlace'; }, 4000); })) : carta('📲 Pon Reservas en tu inicio', 'Desde la dirección nueva se instala como app y recibe sus avisos.', el('a', { class: 'btn', href: dire }, 'Abrir la dirección nueva'));
   if (!AP.sola) return carta('📲 Instala Reservas', 'En Safari toca Compartir, luego «Agregar a inicio» y «Agregar». Ábrela desde su ícono y activa los avisos.');
-  if (enBooking) return guardado('essence_solo_reservas') ? carta('Estás en Booking', 'En este celular lo que hay que aprobar llega solo a la app Reservas.', boton('Que llegue también a Booking', b => con(b, async () => { (await avisosDe()).User.removeTag('sin_aprobar'); guardado('essence_solo_reservas', null); apPinta(); }), ' dos'))
-    : carta('Estás en Booking', '¿Ya instalaste Reservas en este celular y activaste sus avisos? Tócalo para que lo que hay que aprobar llegue solo ahí y no dos veces.', boton('Sí, avísame solo en Reservas', b => con(b, async () => { (await avisosDe()).User.addTag('sin_aprobar', 'si'); guardado('essence_solo_reservas', '1'); apPinta(); }), ' dos'));
+  if (enBooking) {
+    if (guardado('essence_solo_v2')) return carta('Estás en Booking', 'En este celular lo que hay que aprobar llega solo a la app Reservas.', boton('Que llegue también a Booking', b => con(b, async () => { (await avisosDe()).User.removeTag('sin_aprobar'); guardado('essence_solo_v2', null); apPinta(); }), ' dos'));
+    const cod = el('input', { inputMode: 'numeric', maxLength: 4, placeholder: 'Código', 'aria-label': 'Código de Reservas', autocomplete: 'off', style: 'margin-bottom:10px' });
+    return carta('Estás en Booking', 'Si en este celular ya tienes la app Reservas con sus avisos activos, pon el código que te sale ahí para que no te llegue doble. Si no, déjalo así: te siguen llegando aquí.', cod, boton('Avísame solo en Reservas', b => con(b, async () => { if (![0, 1].some(d => codigoDe(d) === cod.value.trim())) throw new Error('Ese no es el código. Lo ves en la app Reservas, después de activar los avisos'); (await avisosDe()).User.addTag('sin_aprobar', 'si'); guardado('essence_solo_v2', '1'); apPinta(); }), ' dos'));
+  }
   if (!('Notification' in window)) return carta('🔕 Este iPhone no recibe avisos', 'Actualízalo en Ajustes, General, Actualización de software.');
-  if (Notification.permission === 'granted') return;
+  if (Notification.permission === 'granted') return AP.lista && !guardado('essence_cod_visto') ? carta('✅ Avisos de Reservas activos', 'Lo que hay que aprobar te llega aquí. Para que no llegue también a Booking, pon allá este código: ' + codigoDe(), boton('Entendido', () => { guardado('essence_cod_visto', '1'); apPinta(); }, ' dos')) : undefined;
   if (Notification.permission === 'denied') return carta('🔕 Los avisos están apagados', 'Enciéndelos en Ajustes, Notificaciones, Reservas.');
   carta('🔔 Activa los avisos de Reservas', 'Lo que hay que aprobar llega aquí y abre directo esta app. Los chats y las citas siguen llegando a Booking.', boton('Activar avisos', b => con(b, async () => { if (await Notification.requestPermission() !== 'granted') { apPinta(); throw new Error('No diste permiso para los avisos'); } await apuntarse(); apPinta(); }, 'Avisos activados')));
 }

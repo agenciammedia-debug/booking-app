@@ -81,6 +81,7 @@ function pintar(d) {
       const r = await api('disenoAprobar', { nivel, minutos: t, precio: p, forzar, mini: await mini(d.fotos[0]) }), yaSabe = r.avisada ? ' Mora ya se lo avisó.' : '';
       const abrir = x => el('a', { class: 'btn dos', href: chat(d.ig), target: VA, rel: 'noopener' }, x);
       if (r.cita) return fin('✓', 'Cita ajustada', r.cita.antes === r.cita.ahora ? 'Ya tenía el tiempo correcto: ' + dura(r.cita.ahora) + '.' : 'Pasó de ' + dura(r.cita.antes) + ' a ' + dura(r.cita.ahora) + '.' + yaSabe, abrir('Abrir su chat'));
+      if (r.vino) return fin('✓', 'Guardado', quien + ' ya vino a su cita, así que no se le envía nada.');
       if (r.enviado) return fin('✓', '¡Listo!', 'Mora ya le envió a ' + quien + ' su enlace para agendar.', abrir('Ver su chat'));
       const c = copiaYva(d.ig, r.mensaje);
       fin('!', 'Aprobado, falta enviarlo', 'Instagram no dejó que Mora escribiera, pasa cuando ella escribió hace más de 24 horas. Pégale tú el mensaje.', c);
